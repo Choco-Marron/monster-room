@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
     <style>
+      /* 配色は白黒（モノクロ）に統一。色はすべてCSS変数で持つ */
       :root {
         color-scheme: dark;
         --bg: #000;
@@ -23,6 +24,11 @@
         --ink: #f0efe9;
         --dim: #9c9ca6;
         --press: #1b1b1f;
+        --accent: #f8fcff;
+        --accent-ink: #000;
+        --hairline: #3a3a44;
+      }
+      :root {
         /* モンスターの表示幅（仕様：全形態・全種族で共通の単一値）。
            赤ちゃん／子供／大人、どの種族でもこの幅は変えない。
            全スプライトは256×256・16×16ドットの格子で統一されているため、
@@ -103,15 +109,43 @@
         width: min(100%, 46dvh);
         aspect-ratio: 1 / 1;
         margin-inline: auto;
-        background:
-          radial-gradient(ellipse 90% 55% at 50% 88%, var(--room-floor) 0%, transparent 70%),
-          var(--room);
+        background: var(--room);
         display: flex;
         align-items: flex-end;
         justify-content: center;
         overflow: hidden;
         cursor: pointer;
         user-select: none;
+      }
+      /* 部屋の背景（本人の描いた素材）：窓の内側いっぱいに敷く一番奥のレイヤー。
+         窓枠（.stage-frame, z-index:6）が上に重なり、ライトOFFの暗転（z-index:4）も
+         背景ごと暗くなる。木（z-index:1）・モンスター（z-index:2）は背景より手前。
+         素材の内訳（256×256）：壁＝上から約66%、濃いライン＝約66〜75%、
+         明るい床＝下の25%（約75〜100%） */
+      /* 背景トラック：部屋背景とおさんぽ背景を横に並べて滑らせるワイプ用。
+         半透明フェードは使わず、硬い縁のまま横スライドさせる。
+         窓枠（z-index:6）は上に固定されたまま */
+      .stage-bgs {
+        position: absolute;
+        top: 0; left: 0;
+        width: 200%;
+        height: 100%;
+        display: flex;
+        z-index: 0;
+        pointer-events: none;
+        transform: translateX(0);
+        transition: transform .6s cubic-bezier(.45, 0, .2, 1);
+        will-change: transform;
+      }
+      .stage-bgs.out { transform: translateX(-50%); }
+      .stage-bg {
+        position: relative;
+        flex: 0 0 50%;
+        width: 50%;
+        height: 100%;
+        image-rendering: pixelated;
+        pointer-events: none;
+        display: block;
       }
       .stage-frame {
         position: absolute;
@@ -138,7 +172,11 @@
         position: relative;
         z-index: 2;
         line-height: 0;
-        margin-bottom: 34px;
+        /* 足元が背景の床（下部の明るい部分）に乗る位置：絵の下端が窓の高さの
+           約91.5%に来るよう、下から8.5%空ける（.stageは正方形なので、
+           幅基準の%＝高さ基準の%として効く。窓の大きさが変わっても
+           床との位置関係が崩れないよう px ではなく % で指定する） */
+        margin-bottom: 8.5%;
       }
       .monster img.mon {
         /* 全形態共通の表示幅（--mon-w）。進化では src と色フィルタだけを差し替え、
@@ -430,7 +468,7 @@
       .learn-item .learn-cond { font-size:12px; color:var(--dim); margin-top:4px; line-height:1.7; }
       .learn-item .learn-prog { font-size:12px; color:var(--ink); margin-top:3px; line-height:1.7; }
       .learn-item .badge { font-size:11px; border:2px solid var(--line); padding:2px 7px; white-space:nowrap; }
-      .learn-item .badge.learning { background:var(--line); color:#000; }
+      .learn-item .badge.learning { background:var(--accent); color:var(--accent-ink); }
       .learn-item .badge.done { color:var(--dim); border-color:var(--dim); }
       .learn-item:disabled { opacity:.55; cursor:default; }
       .learn-item:not(:disabled):active { background:var(--press); }
@@ -588,7 +626,9 @@
         /* 元絵のまま右向き。モンスターと共通の表示幅（--mon-w）で左側に立つ */
         width: var(--mon-w); height: auto;
         aspect-ratio: 1;
-        bottom: 34px; left: 3%;
+        /* モンスターと同じ足元のライン（絵の下端＝窓の下から8.5%）にそろえ、
+           にんぎょうの足元も背景の床に乗せる */
+        bottom: 8.5%; left: 3%;
         display: none;
         z-index: 2;
       }
@@ -802,7 +842,7 @@
         gap: 10px;
       }
       .code-block { display: flex; flex-direction: column; gap: 6px; }
-      .code-block + .code-block { margin-top: 4px; padding-top: 12px; border-top: 1px solid #3a3a44; }
+      .code-block + .code-block { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--hairline); }
       .code-label { margin: 0; font-size: 13px; color: var(--ink); }
       .opt.wide { width: 100%; }
       .opt.ok { background: var(--panel); color: var(--ink); border-color: var(--line); }
@@ -822,9 +862,12 @@
         position: relative;
         width: 100%;
         aspect-ratio: 4 / 3;
-        background:
-          radial-gradient(ellipse 90% 55% at 50% 88%, var(--room-floor) 0%, transparent 70%),
-          var(--room);
+        /* バトル背景は育成画面の部屋背景（room_bg.png）を流用する。
+           正方形の絵を4:3のエリアに cover で敷き、下端基準に配置するので、
+           上部の壁が少し切り取られ、床（絵の下25%）はエリア下部に来る。
+           表示されるのは絵の下75%ぶんで、床の上端はエリア高さの約66.7%の位置になる */
+        background: url("data:image/png;base64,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") center bottom / cover no-repeat;
+        image-rendering: pixelated;
         border: 3px solid var(--line);
         border-radius: 0;
         overflow: hidden;
@@ -841,7 +884,10 @@
       .hp .hp-name { color: var(--dim); font-size: 11px; display: block; }
       .fighter {
         position: absolute;
-        bottom: 24px;
+        /* 足元：部屋背景を cover＋下端基準で敷いた時、育成画面で絵の下端が
+           高さの約91.5%に来る位置は、アリーナでは下から約11%に相当する。
+           px ではなく % で指定し、アリーナの大きさが変わっても床との位置関係を保つ */
+        bottom: 11%;
         /* バトルでも表示幅は全形態・自分／相手共通（--mon-w-b）。
            形態ごとに変えないので、1ドットの大きさはバトルでも全形態で同じ */
         width: var(--mon-w-b);
@@ -956,7 +1002,8 @@
       .issen-line {
         position: absolute;
         left: 0; right: 0;
-        bottom: 24px;
+        /* 帯の下端はモンスターの足元（.fighter の bottom）とそろえる */
+        bottom: 11%;
         height: var(--mon-w-b);
         background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs4c6QAAAHhlWElmTU0AKgAAAAgABQESAAMAAAABAAEAAAEaAAUAAAABAAAASgEbAAUAAAABAAAAUgEoAAMAAAABAAIAAIdpAAQAAAABAAAAWgAAAAAAAABIAAAAAQAAAEgAAAABAAKgAgAEAAAAAQAAAQCgAwAEAAAAAQAAAQAAAAAA2xj/+AAAAAlwSFlzAAALEwAACxMBAJqcGAAAABxpRE9UAAAAAgAAAAAAAACAAAAAKAAAAIAAAACAAAACwP9gbBIAAAKMSURBVHgB7NaBCQAgDAPBjiGI+4+pOMef4AKXEjLjESBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAICqw9rk+AzfQvIERfDN4ucv934ACsIAswPANKIBw+FaAFaAAFIAFEL4BBRAO3wKwABSAArAAwjegAMLhWwAWgAJQABZA+AYUQDh8C8ACUAAKwAII34ACCIdvAVgACkABWADhG1AA4fAtAAtAASgACyB8AwogHL4FYAE8AAAA///YYh0eAAACv0lEQVTt1sEJxEAMBEGFYTDOP8z1VxHsp+vgwN+tESPN8SNAICsw2Zd7OAECRwEYAgJhAQUQDt/TCSgAM0AgLKAAwuF7OgEFYAYIhAUUQDh8TyegAMwAgbCAAgiH7+kEFIAZIBAWUADh8D2dgAIwAwTCAgogHL6nE1AAZoBAWEABhMP3dALzvN/xZ2AGmjOgABSgBRCeAQUQDt/Wb279nbsCUAAugPAMKIBw+HsT+G5eAwpAAbgAwjOgAMLh2/rNrb9zVwAKwAUQngEFEA5/bwLfzWtAASgAF0B4BhRAOHxbv7n1d+4KQAG4AMIzoADC4e9N4Lt5DSgABeACCM+AAgiHb+s3t/7OXQEoABdAeAbGjwABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgSuCPzXl6YoEvS6CAAAAABJRU5ErkJggg==");
         background-size: var(--mon-w-b) var(--mon-w-b);
@@ -1053,6 +1100,7 @@
         .monster.bounce, .monster.sway, .monster.hopping, .trees.on .tree, .fx.sparkle.on, .fx.doll.vanish, .fighter.funbaru, .fighter.niramu-jump, .fighter.niramu-flinch, .arena.shake { animation: none; }
         .fighter { transition: none; }
         .stage-dark { transition: none; }
+        .stage-bgs { transition: none; }
         .fighter.loser, .flash, .dmg.on { animation-duration: .1s; }
       }
     </style>
@@ -1065,6 +1113,7 @@
       </header>
 
       <div class="stage" id="stageBox" role="button" aria-label="モンスター">
+        <div class="stage-bgs" id="stageBgs" aria-hidden="true"><img class="stage-bg" src="data:image/png;base64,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" alt="" /><img class="stage-bg" src="data:image/png;base64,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" alt="" /></div>
         <p class="sleeping-label" id="sleepLabel">ねている…</p>
         <div class="monster" id="monsterBox">
           <img class="mon" id="monImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs4c6QAAAHhlWElmTU0AKgAAAAgABQESAAMAAAABAAEAAAEaAAUAAAABAAAASgEbAAUAAAABAAAAUgEoAAMAAAABAAIAAIdpAAQAAAABAAAAWgAAAAAAAABIAAAAAQAAAEgAAAABAAKgAgAEAAAAAQAAAQCgAwAEAAAAAQAAAQAAAAAA2xj/+AAAAAlwSFlzAAALEwAACxMBAJqcGAAAABxpRE9UAAAAAgAAAAAAAACAAAAAKAAAAIAAAACAAAAEwkc0qrgAAASOSURBVHgB7NzRaWs7EIbRlHHgkP4rSTmpwcENaB6GH41nrwt5EpaltccfDpzcry//ESBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgSGC/z7//168s/wx+N4BLICT/7wv++e1bU7geECAjD8ATkegaSAACR17U1guIAADH9AjkcgKSAASV17ExguIADDH5DjEUgKCEBS194EhgsIwPAH5HgEkgICkNS1N4HhAgIw/AE5HoGkgAAkde1NYLiAAAx/QI5HICkgAEldexMYLiAAwx+Q4xFICghAUtfeBMIC3Q/w7+/v68k/Xb/w47U9gbNAd4Cf/OF/373rd346VgmEBboDLAC9/yNS+PHansBZQAB6v8J0/c5PxyqBsEB3gH0D8A0gPKK2TwoIgG8Ayfmy93ABARCA4SPqeEkBARCA5HzZe7iAAAjA8BF1vKSAAAhAcr7sPVxAAARg+Ig6XlJAAAQgOV/2Hi4gAAIwfEQdLykgAAKQnC97DxcQAAEYPqKOlxQQAAFIzpe9wwJP/wD//Py8bv50/xai+/zC42X76QLdAeoO8O3X3/zwv9+7e//u85s+n84XFugOUHeAb79eAMIDZvvZAgLgV4DZE+p0UQEBEIDogNl8toAACMDsCXW6qIAACEB0wGw+W0AABGD2hDpdVEAABCA6YDafLSAAAjB7Qp0uKiAAAhAdMJvPFhAAAZg9oU4XFRAAAYgOmM1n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" alt="モンスター" />
@@ -1647,6 +1696,8 @@
             s.dex[k] = true;
             if (s.stage === "adult") s.dex["child" + Math.floor((s.adultVariant || 0) / 3)] = true;
           })();
+          // 旧セーブに家具データが残っていても無視する（互換は壊さない）
+          if (s.furniture !== undefined) delete s.furniture;
           if (!Array.isArray(s.belly)) s.belly = [];
           s.belly = s.belly.filter(function (x) { return x === "power" || x === "speed" || x === "tough"; }).slice(-MAX_BELLY);
           if (typeof s.bellyTimerMs !== "number" || isNaN(s.bellyTimerMs)) s.bellyTimerMs = 0;
@@ -2491,7 +2542,7 @@
       }
 
       /* ---- あそぶ（3種の演出） ---- */
-      var dollFx = $("dollFx"), treesEl = $("trees");
+      var dollFx = $("dollFx"), treesEl = $("trees"), stageBgs = $("stageBgs");
       var playTimers = [];
       var dollTimer = null;
       function pt(fn, ms) { playTimers.push(setTimeout(fn, ms)); }
@@ -2513,6 +2564,7 @@
         if (dollTimer) { clearInterval(dollTimer); dollTimer = null; }
         dollFx.classList.remove("on", "vanish");
         dollFx.style.transform = "";
+        if (stageBgs) stageBgs.classList.remove("out");
         treesEl.classList.remove("on");
         monsterBox.classList.remove("hopping", "bounce", "sway");
         monsterBox.style.transition = "";
@@ -2603,17 +2655,26 @@
         pt(function () { finishPlay("kake"); }, 3650);
       }
 
-      /* おさんぽ：大きな木の並ぶ道の下を、ゆっくりぴょんぴょん歩きながら木が後ろを流れる */
+      /* おさんぽ：ワイプで外へ出てから、木が流れ始める。
+         ①部屋背景が左へ滑り、おさんぽ背景が右から入る（約0.6秒、フェードなし）
+         ②切り替わった後から木のスクロール＋ホップを開始
+         ③終わりは逆ワイプで部屋へ戻り、いつもの喜ぶ演出で締める */
       function playSanpo() {
         say("おさんぽにいった！");
-        treesEl.classList.add("on");
-        monsterBox.classList.add("hopping");
+        var WIPE = 620;
+        var WALK = 4400;
+        if (stageBgs) stageBgs.classList.add("out");
+        pt(function () {
+          treesEl.classList.add("on");
+          monsterBox.classList.add("hopping");
+        }, WIPE);
         pt(function () {
           treesEl.classList.remove("on");
           monsterBox.classList.remove("hopping");
-          popSparkle(); // キラキラのピコンに同期して笑顔が点滅する
-        }, 4400);
-        pt(function () { finishPlay("sanpo"); }, 5250);
+          if (stageBgs) stageBgs.classList.remove("out");
+        }, WIPE + WALK);
+        pt(function () { popSparkle(); }, WIPE + WALK + WIPE);
+        pt(function () { finishPlay("sanpo"); }, WIPE + WALK + WIPE + 850);
       }
 
       document.querySelectorAll("[data-play]").forEach(function (btn) {
