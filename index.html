@@ -1171,8 +1171,8 @@
         margin-bottom: 32.5cqw;
         text-align: center;
       }
-      /* バトルコードのQR：カード左下の余白、シール3枚の左側に置く。
-         中身はその子のバトルコード（NM1-）そのもので、保存した
+      /* カードのQR：カード左下の余白、シール3枚の左側に置く。
+         中身はその子の短いコード（NM2-）で、保存した
          カード画像から読み取れば、コードをコピーしなくても
          対戦できる。地の色は余白に馴染むようカードの色に合わせ、
          模様は黒にする。よる・くろのような暗いカードだけは
@@ -9468,17 +9468,20 @@
       });
       $("roomBack").addEventListener("click", backToNote);
 
-      /* ---- バトルコードのQRコード ----
-         カード左下のQRの中身は、その子のバトルコード（NM1-）そのもの。
-         外部のライブラリには頼らず、この中で作る（オフラインでも、
-         単一ファイルで公開してもそのまま動くように）。
-         形式はバイトモード・誤り訂正レベルL（小さい表示でも
-         モジュールが細かくなりすぎないよう、訂正力より
-         読み取りやすさを優先した）。バトルコードは長くても
-         500文字程度なので、バージョンは15までで足りる。
-         表はバージョン1〜15の [総コードワード数、ブロックあたりの
-         誤り訂正コードワード数、ブロック数、配置パターンの中心座標、
-         余りビット数] */
+      /* ---- カードのQRコード ----
+         カード左下のQRの中身は、その子の短いコード（NM2-、encodeQrCode）。
+         昔のカードは長いバトルコード（NM1-）がそのまま入っているので、
+         読み取り側は両方読める。外部のライブラリには頼らず、この中で
+         作る（オフラインでも、単一ファイルで公開してもそのまま動く）。
+         形式はバイトモード。短いコードは誤り訂正レベルMで作る
+         （モジュールが大きく、訂正力もLより強いので、LINE等で
+         縮小・JPEG圧縮されても読み切れる）。昔の長いコードは
+         レベルL・バージョン15までで読む。
+         表は [総コードワード数、ブロックあたりの誤り訂正
+         コードワード数、ブロック数、配置パターンの中心座標、
+         余りビット数]。QR_TABLE がレベルL（バージョン1〜15）、
+         QR_TABLE_M がレベルM（バージョン1〜9。配置座標と余りビットは
+         レベルによらないのでLの表と共通） */
       var QR_TABLE = [null,
         [26, 7, 1, [], 0], [44, 10, 1, [6, 18], 7], [70, 15, 1, [6, 22], 7],
         [100, 20, 1, [6, 26], 7], [134, 26, 1, [6, 30], 7], [172, 18, 2, [6, 34], 7],
@@ -9487,6 +9490,10 @@
         [404, 20, 4, [6, 30, 54], 0], [466, 24, 4, [6, 32, 58], 0],
         [532, 26, 4, [6, 34, 62], 0], [581, 30, 4, [6, 26, 46, 66], 3],
         [655, 22, 6, [6, 26, 48, 70], 3]];
+      var QR_TABLE_M = [null,
+        [26, 10, 1], [44, 16, 1], [70, 26, 1], [100, 18, 2],
+        [134, 24, 2], [172, 16, 4], [196, 18, 4], [242, 22, 4],
+        [292, 22, 5]];
       /* ガロア体 GF(256) の指数・対数表（原始多項式 0x11d） */
       var QR_EXP = [], QR_LOG = [];
       (function () {
@@ -9527,16 +9534,29 @@
         return result;
       }
       /* 文字列をQRのモジュール格子にする。入らなければ null。
-         戻り値は { size, modules }（modules[y][x] が真なら黒） */
+         戻り値は { size, modules }（modules[y][x] が真なら黒）。
+         短い文字列（今のNM2-コード）は誤り訂正レベルM・
+         バージョン7までで作り、それより長いもの（昔のNM1-コードの
+         作り直し等）はレベルLで作る。levelBits は形式情報に入る
+         レベルの値（M=0、L=1） */
       function qrEncode(text) {
         var utf = unescape(encodeURIComponent(text));
         var bytes = [], i, j;
         for (i = 0; i < utf.length; i++) bytes.push(utf.charCodeAt(i));
-        var ver = 0, dataCw = 0;
-        for (i = 1; i < QR_TABLE.length; i++) {
-          var cap = QR_TABLE[i][0] - QR_TABLE[i][1] * QR_TABLE[i][2];
-          if (4 + (i <= 9 ? 8 : 16) + bytes.length * 8 <= cap * 8) {
-            ver = i; dataCw = cap; break;
+        var ver = 0, dataCw = 0, table = QR_TABLE_M, levelBits = 0;
+        for (i = 1; i <= 7; i++) {
+          var capM = QR_TABLE_M[i][0] - QR_TABLE_M[i][1] * QR_TABLE_M[i][2];
+          if (4 + 8 + bytes.length * 8 <= capM * 8) {
+            ver = i; dataCw = capM; break;
+          }
+        }
+        if (!ver) {
+          table = QR_TABLE; levelBits = 1;
+          for (i = 1; i < QR_TABLE.length; i++) {
+            var cap = QR_TABLE[i][0] - QR_TABLE[i][1] * QR_TABLE[i][2];
+            if (4 + (i <= 9 ? 8 : 16) + bytes.length * 8 <= cap * 8) {
+              ver = i; dataCw = cap; break;
+            }
           }
         }
         if (!ver) return null;
@@ -9560,7 +9580,7 @@
           data.push(b);
         }
         /* ブロックに分けて誤り訂正を付け、交互に並べ直す */
-        var eccLen = QR_TABLE[ver][1], numBlocks = QR_TABLE[ver][2];
+        var eccLen = table[ver][1], numBlocks = table[ver][2];
         var shortLen = Math.floor(dataCw / numBlocks);
         var longCount = dataCw % numBlocks;
         var divisor = qrRsDivisor(eccLen);
@@ -9581,10 +9601,10 @@
         for (i = 0; i < eccLen; i++) {
           blocks.forEach(function (bl) { codewords.push(bl.ecc[i]); });
         }
-        return qrDrawModules(ver, codewords);
+        return qrDrawModules(ver, codewords, levelBits);
       }
       /* コードワードを格子へ置き、マスクを選んで仕上げる */
-      function qrDrawModules(ver, codewords) {
+      function qrDrawModules(ver, codewords, levelBits) {
         var size = ver * 4 + 17;
         var mod = [], fn = [], x, y, i;
         for (y = 0; y < size; y++) {
@@ -9619,9 +9639,9 @@
             }
           });
         });
-        /* 形式情報（誤り訂正レベルL＝01 とマスク番号） */
+        /* 形式情報（誤り訂正レベルとマスク番号） */
         function drawFormat(mask) {
-          var data = (1 << 3) | mask;
+          var data = (levelBits << 3) | mask;
           var rem = data, j;
           for (j = 0; j < 10; j++) rem = (rem << 1) ^ (((rem >>> 9) & 1) * 0x537);
           var bits = ((data << 10) | rem) ^ 0x5412;
@@ -9765,14 +9785,14 @@
           ? { bg: bg, fg: "#000000" }
           : { bg: "#ffffff", fg: "#000000" };
       }
-      /* カードのQR欄へ、その子のバトルコードを描く。
+      /* カードのQR欄へ、その子の短いコードを描く。
          data が無い（強さを持たない来客）時は欄ごと隠す。
          描いたコードと色は要素に控え、画像保存でも同じものを使う。
          デコ編集でカードの色を変えるとコード自体も変わるので、
          地の色もその場で追随する */
       function paintCardQrBox(box, data) {
         if (!box) return;
-        var code = data ? encodeCode(data) : null;
+        var code = data ? encodeQrCode(data) : null;
         var qr = code ? qrForCode(code) : null;
         if (!qr) {
           box.hidden = true;
@@ -9815,9 +9835,9 @@
 
       /* ---- カード画像からQRを読む ----
          保存したカード画像やスクリーンショットの中のQRを読み、
-         バトルコードを取り出す。生成と同じく外部ライブラリには
+         コードを取り出す。生成と同じく外部ライブラリには
          頼らない（オフラインでも、単一ファイルで公開しても動く）。
-         読むのは自分で作った形式（バイトモード・誤り訂正レベルL・
+         読むのは自分で作った形式（バイトモード・誤り訂正レベルM／L・
          バージョン15まで）で、地より模様が暗いQRだけ。昔の白地の
          QRも、今のカード色の地のQRも同じ形で読める。
          3隅の位置検出パターンを探して格子を読み取り、形式情報と
@@ -9956,8 +9976,10 @@
       }
       /* 形式情報（誤り訂正レベルとマスク番号）を読む。2か所に同じものが
          書いてあるので、近い方を採用する（数ビットの読み違いは
-         ここで吸収できる）。自分で作ったQRはレベルLだけなので、
-         それ以外は弾く。読めなければ -1 */
+         ここで吸収できる）。自分で作ったQRはレベルM（今の短い
+         コード）とL（昔の長いコード）だけなので、それ以外は弾く。
+         戻り値は { mask, level }（level は形式情報の値。M=0、L=1）、
+         読めなければ null */
       function qrReadFormat(modules, size) {
         var copy1 = 0, copy2 = 0, j;
         function bit(x, y) { return modules[y][x] ? 1 : 0; }
@@ -9979,16 +10001,19 @@
             if (dist < bestDist) { bestDist = dist; best = data; }
           });
         }
-        if (bestDist > 3 || (best >>> 3) !== 1) return -1;
-        return best & 7;
+        if (bestDist > 3 || (best >>> 3) > 1) return null;
+        return { mask: best & 7, level: best >>> 3 };
       }
       /* 読み取ったモジュール格子から文字列を取り出す。
          形式が合わない・誤り訂正が通らない時は null */
       function qrDecodeModules(modules, size) {
         var ver = (size - 17) / 4;
         if (ver < 1 || ver >= QR_TABLE.length || size !== ver * 4 + 17) return null;
-        var mask = qrReadFormat(modules, size);
-        if (mask < 0) return null;
+        var format = qrReadFormat(modules, size);
+        if (!format) return null;
+        var mask = format.mask;
+        var table = format.level === 0 ? QR_TABLE_M : QR_TABLE;
+        if (ver >= table.length) return null;
         var fn = qrFunctionMap(ver, size);
         var bits = [], i, j;
         for (var right = size - 1; right >= 1; right -= 2) {
@@ -10005,9 +10030,9 @@
             }
           }
         }
-        var total = QR_TABLE[ver][0],
-            eccLen = QR_TABLE[ver][1],
-            numBlocks = QR_TABLE[ver][2];
+        var total = table[ver][0],
+            eccLen = table[ver][1],
+            numBlocks = table[ver][2];
         if (bits.length < total * 8) return null;
         var codewords = [];
         for (i = 0; i < total; i++) {
@@ -10172,17 +10197,22 @@
                   unit * (i === 2 ? 0.9 : 0.65)) { ok = false; break; }
             }
             if (!ok) continue;
-            var cx = Math.round(runs[4].end - runs[4].len - runs[3].len -
-              runs[2].len / 2 - 0.5);
-            var v = qrAxisCheck(bin, w, h, cx, y, 0, 1, unit);
+            /* 中心は小数まで持つ。モジュールが数pxしかない画像では
+               整数に丸めるだけで中心がモジュールの2割近くずれ、
+               格子の読み取りが崩れて読めなくなる事があった */
+            var cx = runs[4].end - runs[4].len - runs[3].len -
+              runs[2].len / 2 - 0.5;
+            var v = qrAxisCheck(bin, w, h, Math.round(cx), y, 0, 1, unit);
             if (!v) continue;
-            var cy = Math.round(y + v.offset);
-            var hz = qrAxisCheck(bin, w, h, cx, cy, 1, 0, unit);
+            var cy = y + v.offset;
+            var hz = qrAxisCheck(bin, w, h, Math.round(cx),
+              Math.round(cy), 1, 0, unit);
             if (!hz) continue;
-            cx = Math.round(cx + hz.offset);
-            v = qrAxisCheck(bin, w, h, cx, cy, 0, 1, unit);
+            cx = Math.round(cx) + hz.offset;
+            v = qrAxisCheck(bin, w, h, Math.round(cx),
+              Math.round(cy), 0, 1, unit);
             if (!v) continue;
-            cy = Math.round(cy + v.offset);
+            cy = Math.round(cy) + v.offset;
             var moduleSize = (hz.total + v.total) / 14;
             var found = null;
             for (i = 0; i < candidates.length; i++) {
@@ -10207,6 +10237,31 @@
           }
         }
         candidates = candidates.filter(function (c) { return c.count >= 2; });
+        /* 中心を、真ん中の黒い四角（3×3モジュール）の重心で
+           求め直す。行ごとの検出の平均だけでは中心が1px前後
+           ずれる事があり、細かいQRではそれだけで読み取りが
+           崩れる（実際に、保存してLINEで送ったカードが読めなかった
+           原因の1つ）。重心が候補からモジュール1つ分以上離れたり、
+           黒い画素の数が四角らしくない時は、元の中心のままにする */
+        candidates.forEach(function (c) {
+          var r = c.module * 1.7;
+          var sx = 0, sy = 0, n = 0, xx, yy;
+          for (yy = Math.max(0, Math.floor(c.y - r));
+               yy <= Math.min(h - 1, Math.ceil(c.y + r)); yy++) {
+            for (xx = Math.max(0, Math.floor(c.x - r));
+                 xx <= Math.min(w - 1, Math.ceil(c.x + r)); xx++) {
+              if (bin[yy * w + xx] === 1) { sx += xx; sy += yy; n++; }
+            }
+          }
+          var area = c.module * c.module;
+          if (n >= area * 3 && n <= area * 20) {
+            var gx = sx / n, gy = sy / n;
+            if (Math.abs(gx - c.x) <= c.module &&
+                Math.abs(gy - c.y) <= c.module) {
+              c.x = gx; c.y = gy;
+            }
+          }
+        });
         candidates.sort(function (a, b) { return b.count - a.count; });
         return candidates.slice(0, 48);
       }
@@ -10226,7 +10281,7 @@
       /* 3隅の中心から格子全体の位置を決め（回転や拡大縮小にも
          そのまま追随する）、各モジュールの中心の明るさを読んで
          暗い／明るいに分ける。境目は読み取った値の分布から決める */
-      function qrSampleGrid(gray, w, h, tl, tr, bl, size) {
+      function qrSampleGrid(gray, w, h, tl, tr, bl, size, thAdj) {
         var values = [], hist = [], x, y, i;
         for (i = 0; i < 256; i++) hist.push(0);
         for (y = 0; y < size; y++) {
@@ -10240,7 +10295,7 @@
             hist[Math.max(0, Math.min(255, Math.round(val)))]++;
           }
         }
-        var th = qrOtsu(hist, size * size);
+        var th = qrOtsu(hist, size * size) + (thAdj || 0);
         var modules = [];
         for (y = 0; y < size; y++) {
           modules.push([]);
@@ -10306,6 +10361,19 @@
         sizes.sort(function (a, b) {
           return Math.abs(a - sizeEst) - Math.abs(b - sizeEst);
         });
+        /* 中心の見積もりが少しずれていても読み切れるよう、格子全体を
+           モジュールの数分の一ずつずらして試す組み合わせを先に作る
+           （ずれの小さい順）。圧縮でぼやけた画像では、中心のずれが
+           そのままモジュールの読み違いになるため */
+        var shiftSteps = [0, -0.2, 0.2, -0.4, 0.4];
+        var shifts = [];
+        shiftSteps.forEach(function (fx) {
+          shiftSteps.forEach(function (fy) {
+            shifts.push({ x: fx * moduleAvg, y: fy * moduleAvg,
+              d: Math.max(Math.abs(fx), Math.abs(fy)) });
+          });
+        });
+        shifts.sort(function (a, b) { return a.d - b.d; });
         for (var s = 0; s < sizes.length; s++) {
           var modules = qrSampleGrid(gray, w, h, tl, tr, bl, sizes[s]);
           /* 3隅の模様が合っているか先に見る（違うバージョンや
@@ -10322,6 +10390,24 @@
           if (mismatch > 18) continue;
           var text = qrDecodeModules(modules, sizes[s]);
           if (text) return text;
+          /* ずらし＋明暗の境目のずらし。境目は、地がカードの色の
+             QRや圧縮で中間の灰色が増えた画像への保険で、通常の
+             境目でずらしても読めなかった時だけ試す */
+          var thAdjs = [0, -28, 28];
+          for (var t = 0; t < thAdjs.length; t++) {
+            for (var sh = 0; sh < shifts.length; sh++) {
+              if (t === 0 && sh === 0) continue; // 上で試し済み
+              if (t > 0 && shifts[sh].d > 0.2) continue;
+              var dxp = shifts[sh].x, dyp = shifts[sh].y;
+              var shifted = qrSampleGrid(gray, w, h,
+                { x: tl.x + dxp, y: tl.y + dyp },
+                { x: tr.x + dxp, y: tr.y + dyp },
+                { x: bl.x + dxp, y: bl.y + dyp },
+                sizes[s], thAdjs[t]);
+              text = qrDecodeModules(shifted, sizes[s]);
+              if (text) return text;
+            }
+          }
         }
         return null;
       }
@@ -10527,7 +10613,7 @@
         var c = paintCardDeco(page, card);
         $(prefix + "Img").src = monFaceSrc(stage, cv, av, c.face);
         fillCardStickers($(prefix + "Stickers"), c, editOpts);
-        /* 左下のQR：その子のバトルコード（名前・強さ・わざ・デコ入り）。
+        /* 左下のQR：その子の短いコード（名前・強さ・わざ・デコ入り）。
            自分の子は今の状態で作り直し、来客はバトルした時の強さで
            作る（強さを持たない旧い来客はQRを出さない） */
         if (prefix === "guestTechou") {
@@ -10823,7 +10909,7 @@
               st.rect.w * scale, st.rect.h * scale);
             ctx.restore();
           });
-          /* 左下のQR（バトルコード）と、それを囲む「わく」
+          /* 左下のQR（短いコード）と、それを囲む「わく」
              （写真枠と同じ絵・同じ色。じぶんの色は tint で塗る） */
           drawCardQr(ctx, snap.qr, scale);
           if (snap.qr) {
@@ -12444,7 +12530,7 @@
       /* ---- せってい（ひきつぎ） ----
          セーブ全体（モンスター・おもいで・ずかん・模様替え・音声設定など）を
          1つのコードにして、機種変更やデータ消失の時に戻せるようにする。
-         形式はバトルコード（NM1-）と区別できる NMS2- ＋ base64(gzip(JSON))。
+         形式はカードのコード（NM2-／NM1-）と区別できる NMS2- ＋ base64(gzip(JSON))。
          そのままだと1万文字を超えてメモが重くなるので圧縮する（だいたい
          10分の1になる）。旧形式 NMS1- ＋ base64(JSON) も今まで通り
          読み込める。CompressionStream が無い環境では NMS1- で書き出す。
@@ -14107,24 +14193,166 @@
           card: normalizeCard(S.card) // カードのデコもコードに入れて、相手のカードで見えるようにする
         };
       }
-      /* 名前は日本語なので、そのまま btoa できない。
-         UTF-8 バイト列にしてから base64 化する（デコード側も同じ手順で戻す）。
-         旧コードは名前なし・ASCIIのみのJSONを素の btoa したものなので、
-         UTF-8 として読み戻しても同じ文字列になり、そのまま互換が保たれる */
-      function encodeCode(d) {
+      /* カード左下のQRに入れる短いコード（NM2-）。
+         昔はJSONをbase64化した長いコード（NM1-、300文字前後）を
+         そのままQRにしていたため、モジュールが61×61と細かくなり、
+         保存画像（QRの1マス約3px）をLINE等で縮小・JPEG圧縮すると
+         読み取れなかった。そこで中身をバイト列に詰めて短くし
+         （ふだんは30〜50文字、名前10文字＋じぶんの色4つでも
+         100文字未満）、QRのモジュールを大きくした。
+         並びは [段階・系統 1バイト][強さ3つ 各2バイト（×100）]
+         [わざ2つ 各1バイト][表情 1バイト][色4つ]
+         [シール3つ 各1バイト][名前（UTF-8、残り全部）]。
+         色は 0=おまかせ、1〜=候補色の番号、255=じぶんの色（RGB 3バイト）。
+         わざ・シール・色・表情はキーそのものではなく下の表の番号で
+         持つ。表の並び自体が形式なので、並び替えや途中への挿入は
+         せず、新しいものは末尾に足すこと（表に無い新しいキーは、
+         わざは初期わざ・シールは無し・色はじぶんの色として
+         書き出され、古いバージョンでも壊れずに読める） */
+      var QR_MOVE_KEYS = ["taiatari", "omoikkiri", "hitoyasumi",
+        "harikiru", "miwomamoru", "shuuchuu", "tataku", "kirisaku",
+        "kamitsuku", "fumitsukeru", "tsuranuku", "issen", "iaigiri",
+        "otakebi", "dokunotsume", "koorinotsume", "kaen", "ankoku",
+        "ikazuchi", "inemuri"];
+      var QR_COLOR_KEYS = ["white", "sakura", "sora", "mint", "lemon",
+        "lavender", "aka", "ao", "midori", "murasaki", "pink",
+        "orange", "kiiro", "night", "kuro", "sunset", "meadow",
+        "mizuiro", "grape", "yozora"];
+      var QR_FACE_KEYS = ["normal", "smile", "open", "closed", "tired"];
+      var QR_STICKER_KEYS = ["menuAsobi", "menuOkashi", "menuBattle",
+        "playDoll", "playKakekko", "playOsampo", "wataame", "jelly",
+        "choco", "recNight", "recNoon", "recSuteki", "recObake",
+        "recTanoshii", "recAdult0", "recAdult1", "recAdult2",
+        "recAdult3", "recAdult4", "recAdult5", "recAdult6",
+        "recAdult7", "recAdult8", "lifeSparkle", "lifeSun", "lifeMoon",
+        "lifeNote", "lifeJukebox", "lifeStrong", "lifeCard",
+        "menuTechou", "menuSticker", "mon_baby", "mon_child0",
+        "mon_adult0", "mon_adult1", "mon_adult2", "mon_child1",
+        "mon_adult3", "mon_adult4", "mon_adult5", "mon_child2",
+        "mon_adult7", "mon_adult6", "mon_adult8"];
+      function encodeQrCode(d) {
         var c = normalizeCard(d.card);
-        /* 写真の「そら」は旧キー sky で書く（旧バージョンでも写真の色が
-           そのまま見える。読み側の normalizeCard が sora に寄せる）。
-           fr／tx が null（おまかせ）のコードは、旧バージョンでは
-           従来通りの枠色・文字色で見える */
-        var obj = { v: 2, st: d.stage, cv: d.cv, av: d.av, p: d.stats.power, s: d.stats.speed, t: d.stats.tough, m: d.moves, n: d.name || "",
-                    d: { b: c.bg, p: c.photo === "sora" ? "sky" : c.photo, fr: c.frame, tx: c.text, f: c.face, s: c.stickers } };
-        return "NM1-" + btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+        var bytes = [];
+        var stageIdx = ["baby", "child", "adult"].indexOf(d.stage);
+        if (stageIdx < 0) stageIdx = 0;
+        bytes.push(stageIdx | (wrapIndex(d.cv, 3) << 2) |
+          (wrapIndex(d.av, 9) << 4));
+        [d.stats.power, d.stats.speed, d.stats.tough].forEach(function (v) {
+          var n = Math.round((parseFloat(v) || 0) * 100);
+          n = Math.max(0, Math.min(CODE_STAT_MAX * 100, n));
+          bytes.push(n >> 8, n & 255);
+        });
+        var moves = normalizeMoves(d.moves, d.stage, d.cv, d.av);
+        moves.forEach(function (id) {
+          var i = QR_MOVE_KEYS.indexOf(id);
+          bytes.push(i < 0 ? 255 : i);
+        });
+        var faceIdx = QR_FACE_KEYS.indexOf(c.face);
+        bytes.push(faceIdx < 0 ? 0 : faceIdx);
+        [["bg", c.bg], ["photo", c.photo], ["frame", c.frame],
+         ["text", c.text]].forEach(function (pair) {
+          var field = pair[0], value = pair[1];
+          if (!value) { bytes.push(0); return; }
+          var i = QR_COLOR_KEYS.indexOf(value);
+          if (i >= 0) { bytes.push(i + 1); return; }
+          /* じぶんの色と、表に無い新しい候補色はRGBで持つ */
+          var hex = decoEffectiveColor(c, field);
+          bytes.push(255, parseInt(hex.slice(1, 3), 16),
+            parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16));
+        });
+        c.stickers.forEach(function (key) {
+          var i = key ? QR_STICKER_KEYS.indexOf(key) : -1;
+          bytes.push(i < 0 ? 0 : i + 1);
+        });
+        var nameUtf = unescape(encodeURIComponent(sliceName(d.name)));
+        for (var i = 0; i < nameUtf.length; i++) {
+          bytes.push(nameUtf.charCodeAt(i));
+        }
+        var bin = "";
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return "NM2-" + btoa(bin).replace(/\+/g, "-")
+          .replace(/\//g, "_").replace(/=+$/, "");
       }
+      /* NM2-コードを読み戻す。形が壊れていれば null。
+         戻り値は decodeCode と同じ { name, stage, cv, av, stats,
+         moves, card } */
+      function decodeQrCode(str) {
+        var b64 = str.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        var bin;
+        try { bin = atob(b64); } catch (e) { return null; }
+        var bytes = [];
+        for (var i = 0; i < bin.length; i++) bytes.push(bin.charCodeAt(i));
+        var pos = 0;
+        function next() {
+          return pos < bytes.length ? bytes[pos++] : -1;
+        }
+        var head = next();
+        var stage = ["baby", "child", "adult"][head & 3];
+        if (!stage) return null;
+        var cv = (head >> 2) & 3, av = (head >> 4) & 15;
+        if (cv > 2 || av > 8) return null;
+        var stats = {};
+        var statKeys = ["power", "speed", "tough"];
+        for (i = 0; i < 3; i++) {
+          var hi = next(), lo = next();
+          if (hi < 0 || lo < 0) return null;
+          stats[statKeys[i]] = Math.min(CODE_STAT_MAX,
+            ((hi << 8) | lo) / 100);
+        }
+        var moveIds = [next(), next()];
+        if (moveIds[0] < 0 || moveIds[1] < 0) return null;
+        var moves = normalizeMoves(moveIds.map(function (id) {
+          return QR_MOVE_KEYS[id] || null;
+        }), stage, cv, av);
+        var faceIdx = next();
+        if (faceIdx < 0) return null;
+        var colors = [];
+        for (i = 0; i < 4; i++) {
+          var tag = next();
+          if (tag < 0) return null;
+          if (tag === 0) colors.push(null);
+          else if (tag === 255) {
+            var r = next(), g = next(), b = next();
+            if (r < 0 || g < 0 || b < 0) return null;
+            colors.push("#" + [r, g, b].map(function (v) {
+              return ("0" + v.toString(16)).slice(-2);
+            }).join(""));
+          } else {
+            colors.push(QR_COLOR_KEYS[tag - 1] || null);
+          }
+        }
+        var stickers = [];
+        for (i = 0; i < 3; i++) {
+          var si = next();
+          if (si < 0) return null;
+          stickers.push(si === 0 ? null : (QR_STICKER_KEYS[si - 1] || null));
+        }
+        var nameRaw = "";
+        while (pos < bytes.length) {
+          nameRaw += String.fromCharCode(bytes[pos++]);
+        }
+        var name;
+        try { name = decodeURIComponent(escape(nameRaw)); }
+        catch (e2) { return null; }
+        return {
+          name: sliceName(name), stage: stage, cv: cv, av: av,
+          stats: stats, moves: moves,
+          card: normalizeCard({
+            bg: colors[0], photo: colors[1], frame: colors[2],
+            text: colors[3], face: QR_FACE_KEYS[faceIdx],
+            stickers: stickers
+          })
+        };
+      }
+      /* カード画像のQRから読んだ文字列を、その子のデータに戻す。
+         今の短いコード（NM2-）と、昔のカードの長いコード
+         （NM1-、JSONのbase64）の両方を読む */
       function decodeCode(str) {
         try {
           if (String(str).length > 4096) return null;
           str = String(str).trim().replace(/\s+/g, "");
+          if (str.indexOf("NM2-") === 0) return decodeQrCode(str);
           if (str.indexOf("NM1-") === 0) str = str.slice(4);
           var json;
           try { json = decodeURIComponent(escape(atob(str))); }
@@ -19591,7 +19819,7 @@
       /* カード画像の読み取り共通処理。読んでいる間に画面を閉じたり
          別の画面へ移ったりした時は、結果を捨てて勝手にバトルを
          始めたり保存したりしない（isValid がその判定）。
-         QRの中身は従来通り NM1- のバトルコード */
+         QRの中身は短いコード（NM2-。昔のカードはNM1-） */
       function readCardImage(file, isValid, onData, onFail) {
         var seq = ++cardImageReadSeq;
         cardImageReading = true;
