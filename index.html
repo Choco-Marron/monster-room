@@ -39,8 +39,17 @@
            形態・種族ごとに表示倍率や表示サイズを変える指定は置かないこと。
            状態異常などのエフェクト素材も、この幅でモンスターへ1:1に重ねる前提 */
         --mon-w: min(172px, 46vw);
-        /* バトル画面の表示幅（こちらも自分・相手・全形態で共通の単一値） */
-        --mon-w-b: 128px;
+        /* バトル画面の表示幅（こちらも自分・相手・全形態で共通の単一値）。
+           カメラを少し引いた画角：128px（1ドット8px）から112px
+           （1ドット7px）へ一回り小さくし、定位置も内側へ寄せて
+           （.fighter.left／right）、翼や前傾の尾など本体枠の外へ
+           伸びる部分が画面端で切れにくくした。画面の隅から隅まで
+           描写がある演出（いっせん・ブレス・かえんの帯、サビマルの
+           斬撃帯、場の色・暗転・閃光、あんこくの群れの広がり、
+           落雷の上端）は、この縮小に引きずられずアリーナの端まで
+           届く形を保つ（各要素の inset:0／left:0;right:0／
+           JS の端までの計算はそのまま） */
+        --mon-w-b: 112px;
       }
       * { box-sizing: border-box; }
       html, body {
@@ -3440,7 +3449,8 @@
          数字＝残り割合。30＝満タン、0＝空。残りが少ないと黄→赤になる
          色変化も素材側に入っている）、その下に状態異常アイコン（本人の素材）。
          素材は512×512で、バーは中央の帯（上から208〜303px＝96px分）。
-         表示幅128px（バトルのモンスターと同幅）で切り取ると
+         表示幅128px（HUDとして固定。カメラの引きで小さくなった
+         バトルのモンスターより少し広い）で切り取ると
          1ドット＝4pxの整数倍になり、帯の高さは24pxになる。
          バー・状態異常は枠で囲まず、背景の上に直接置く */
       .hp {
@@ -3485,7 +3495,7 @@
         width: var(--mon-w-b);
         line-height: 0;
         /* left／right の遷移は前傾姿勢の後退（.zenkei-back）専用：
-           定位置の 20px からずれるのは前傾中だけで、他の場面では
+           定位置の 40px からずれるのは前傾中だけで、他の場面では
            left／right は変わらない */
         transition: transform .22s ease-in, left .35s ease-out, right .35s ease-out;
         /* ウルナイトの場の色（.field-tint, z-index:0）と太陽・月
@@ -3497,10 +3507,13 @@
         /* キラキラがモンスター枠の外へはみ出して出るので、ここでは切り取らない */
         overflow: visible;
       }
-      .fighter.left { left: 20px; }
-      .fighter.right { right: 20px; }
+      /* 定位置はアリーナ端から40px内側。表示幅112pxと合わせて、
+         翼（本体の外側へもう1キャンバス分伸びる）の付け根側40px分が
+         画面内に見える（以前は20px分だけだった） */
+      .fighter.left { left: 40px; }
+      .fighter.right { right: 40px; }
       /* バトル開始の一拍：両者が定位置より少し離れた位置（自分の子は
-         左寄り、相手は右寄り。3ドット＝24px外側）から定位置へ滑ってきて、
+         左寄り、相手は右寄り。3ドット＝21px外側）から定位置へ滑ってきて、
          一拍止まってから戦いが始まる。名前とHPバーもその間に外側から
          揃う。文字は出さない。既存の開始演出（モンストロの嵐呼び・
          サビマルの納刀）はこの一拍の後に続く（startBattle の順序）。
@@ -3508,8 +3521,8 @@
          （再戦時は勝利演出の位置から滑り戻る見え方を防ぐため）。
          .battle-entry-go へ差し替えた瞬間に、定位置・通常表示への
          遷移が始まる。滑り終わって一拍置いたら JS 側でクラスを外す */
-      #battlePlay.battle-entry-prep .fighter.left { transform: translateX(-24px); transition: none; }
-      #battlePlay.battle-entry-prep .fighter.right { transform: translateX(24px); transition: none; }
+      #battlePlay.battle-entry-prep .fighter.left { transform: translateX(-21px); transition: none; }
+      #battlePlay.battle-entry-prep .fighter.right { transform: translateX(21px); transition: none; }
       #battlePlay.battle-entry-prep #nameMine,
       #battlePlay.battle-entry-prep .hp-left { opacity: 0; transform: translateX(-16px); transition: none; }
       #battlePlay.battle-entry-prep #nameFoe,
@@ -3552,20 +3565,26 @@
          頭だけを動かすと頭・胴・尾の接続が割れるので、.fighter ごと
          （頭・胴・尾＋状態／技エフェクト＋ダメージ数字を全部含めて）
          相手から離す方向へずらす。ずらし量はアリーナ幅から逆算する：
-         ・1ドット＝表示8px（128px÷16ドット）
-         ・前傾の鼻先は、本体枠の相手側の端からさらに112px相手側にある
-           （頭キャンバス128pxのうち、鼻先は端から2ドット＝16px内側）
-         ・相手のスプライト枠は、アリーナ端から 20px＋128px の位置
-         ずらさないと鼻先は相手枠へ食い込む（アリーナ幅362pxの実測で
-         46px＝約5.75ドット食い込み、幅402pxでも6px食い込む）。
-         left／right を calc(100% - 400px) にすると、幅によらず
-         鼻先が相手枠の手前12px＝1.5ドットで止まる
-         （362px幅では58px後退、402px幅では18px後退に相当）。
+         ・1ドット＝表示7px（112px÷16ドット）
+         ・前傾の鼻先は、本体枠の相手側の端からさらに98px相手側にある
+           （頭キャンバス112pxのうち、鼻先は端から2ドット＝14px内側）
+         ・相手のスプライト枠は、アリーナ端から 40px＋112px の位置
+         カメラを引いた分、鼻先を相手枠の手前で止めるだけでは
+         本体が画面端の外へ出て、背びれと尾が切れてしまう。そこで
+         携帯幅（アリーナ362px）では本体を左端から14pxの位置まで
+         寄せ、鼻先が相手枠へ14px（2ドット）食い込む代わりに、
+         背びれ全体と尾の付け根側14px分が画面内に見える形にした
+         （鼻先は相手の絵の端に触れる程度で、噛みつきの間合いとして
+         読める）。left／right を min(28px, calc(100% - 348px)) に
+         すると、幅によらず鼻先の食い込みは最大14pxで、広い画面
+         （402px）では本体28px・鼻先は相手枠の手前12pxで止まり、
+         尾は28px分見える。定位置（40px）からの後退は携帯幅で
+         26px、402px幅で12px。
          噛みつき／アブソリュートゼロはどちらもその場技（approach: stay）
          で、本体の transform を使わないため、この後退と競合しない。
          アブソリュートゼロ2は相手側の枠へ重ねる表示なので影響しない */
-      .fighter.left.zenkei-back { left: calc(100% - 400px); }
-      .fighter.right.zenkei-back { right: calc(100% - 400px); }
+      .fighter.left.zenkei-back { left: min(28px, calc(100% - 348px)); }
+      .fighter.right.zenkei-back { right: min(28px, calc(100% - 348px)); }
       /* 前傾モーションの順序（playTraitZenkei が担う）：
          ①通常姿のまま .zenkei-back を付けて、left／right の遷移
            （.35s）で後ろ（相手とは反対側）へ下がり、前傾後の
@@ -3574,8 +3593,8 @@
            差し替えの時点では既に最終位置にいるので、姿が変わる時に
            位置は動かない。縦方向へ沈む動きは付けない */
       .fighter.dash { z-index: 3; }
-      .fighter.left.dash { transform: translateX(112px); }
-      .fighter.right.dash { transform: translateX(-112px); }
+      .fighter.left.dash { transform: translateX(98px); }
+      .fighter.right.dash { transform: translateX(-98px); }
       .fighter img.mon-b {
         width: var(--mon-w-b); height: auto;
         image-rendering: pixelated;
@@ -3659,8 +3678,8 @@
       }
       .fwrap img.zhead.on { display: block; }
       .fwrap img.ztail.on { display: block; }
-      /* 噛みつきの着弾：口を閉じる瞬間に頭を半ドット（表示で4px）下げる */
-      .fwrap img.zhead.dip { transform: translateY(4px); }
+      /* 噛みつきの着弾：口を閉じる瞬間に頭を半ドット下げる */
+      .fwrap img.zhead.dip { transform: translateY(calc(var(--mon-w-b) / 32)); }
       .flash { animation: bflash .3s ease-out; }
       @keyframes bflash {
         0% { filter: brightness(5); }
@@ -3801,36 +3820,36 @@
          小動作は .fighter.sink（沈む）や .fighter.shiver（小刻みに震える）等の
          既存クラスで出し、飛び道具・落下物の表示は .projectile が担う */
       /* クロー系の引き裂き：爪痕2コマ目を下方向へスライドさせる */
-      .skill-fx img.tear { transition: transform .18s ease-in; transform: translateY(34px); }
+      .skill-fx img.tear { transition: transform .18s ease-in; transform: translateY(30px); }
       /* つめできりさく（ウルナイト夜）の2発目：同じクローの絵を左右反転して
          1発目と交差させる。反転した開始位置（.cross-start）から
          .tear-cross で下へ滑らせる（反転を保ったまま滑るよう、
          開始・終了とも scaleX(-1) を含める） */
       .skill-fx img.cross-start { transform: scaleX(-1); }
-      .skill-fx img.tear-cross { transition: transform .18s ease-in; transform: translateY(34px) scaleX(-1); }
+      .skill-fx img.tear-cross { transition: transform .18s ease-in; transform: translateY(30px) scaleX(-1); }
       /* ふみつける：足の絵を相手の上からドンっと落とす（.drop の開始位置から
          .go で元の重ね位置へ落ちる。落ち切った瞬間にダメージ判定が入る） */
-      .skill-fx img.drop { transform: translateY(-90px); }
+      .skill-fx img.drop { transform: translateY(-78px); }
       .skill-fx img.drop.go { transition: transform .16s ease-in; transform: translateY(0); }
       /* かみつく／やみのきば共通：上下の牙をガッと表示して1テンポ置き、
          その後ドガンッと高速で噛み閉じる（間は deliverHit の biteFx が作る）。
          閉じ切った位置は、上の牙が下の牙に半分重なる深さ：
-         牙1枚の高さは表示上48px（原画96pxの半分）、素の重ね位置では
-         上下の間に16pxの隙間があるので、半分（24px）重ねるには
-         合計40px寄せる必要があり、上下で20pxずつ分け合う */
-      .skill-fx img.bite-top { transform: translateY(-46px); }
-      .skill-fx img.bite-bottom { transform: translateY(46px); }
-      .skill-fx img.bite-top.go { transition: transform .09s cubic-bezier(.55,0,1,1); transform: translateY(20px); }
-      .skill-fx img.bite-bottom.go { transition: transform .09s cubic-bezier(.55,0,1,1); transform: translateY(-20px); }
+         牙1枚の高さは表示上42px（原画96pxの7/16）、素の重ね位置では
+         上下の間に14pxの隙間があるので、半分（21px）重ねるには
+         合計35px寄せる必要があり、上下で約18pxずつ分け合う */
+      .skill-fx img.bite-top { transform: translateY(-40px); }
+      .skill-fx img.bite-bottom { transform: translateY(40px); }
+      .skill-fx img.bite-top.go { transition: transform .09s cubic-bezier(.55,0,1,1); transform: translateY(18px); }
+      .skill-fx img.bite-bottom.go { transition: transform .09s cubic-bezier(.55,0,1,1); transform: translateY(-18px); }
       /* まけんかいほう3の突き出し：原画の尖った向きは左（左向き前提の素材）。
          相手側へ尖らせるため、重ね（.skill-fx）の反転に加えて絵自体を
          もう一度反転させる（.thrust の scaleX(-1)）。これで使用者が
          左右どちらでも、尖った側が相手を向く。
-         スライドは重ねの局所座標で「後ろ（使用者側）−38px → 前（相手側）
-         +10px」へ突き出す。反転した重ねでは局所+Xが画面上の相手方向に
+         スライドは重ねの局所座標で「後ろ（使用者側）−33px → 前（相手側）
+         +9px」へ突き出す。反転した重ねでは局所+Xが画面上の相手方向に
          一致するので、左右どちらの使用者でも同じ指定で前方へ滑る */
-      .skill-fx img.thrust { transform: translateX(-38px) scaleX(-1); }
-      .skill-fx img.thrust.go { transition: transform .18s ease-out; transform: translateX(10px) scaleX(-1); }
+      .skill-fx img.thrust { transform: translateX(-33px) scaleX(-1); }
+      .skill-fx img.thrust.go { transition: transform .18s ease-out; transform: translateX(9px) scaleX(-1); }
       /* アブソリュートゼロ2：原画は氷の流れの根元が右側（左向き前提＝
          放つスピノーガがいる側）に描かれている。相手の重ね（.skill-fx）の
          標準の向きのままだと根元がスピノーガと反対側になってしまうため、
@@ -3840,14 +3859,14 @@
       .skill-fx img.azero { transform: scaleX(-1); }
       /* クロー系：通常のダッシュより近い位置まで詰めて、相手に張り付く */
       .fighter.stick { z-index: 3; }
-      .fighter.left.stick { transform: translateX(150px); }
-      .fighter.right.stick { transform: translateX(-150px); }
+      .fighter.left.stick { transform: translateX(133px); }
+      .fighter.right.stick { transform: translateX(-133px); }
       /* いっせん：帯が出るのと同時に、相手へ向けて高速で突撃する。
          瞬間移動ではなく、速いが目で追える速さで滑らかに移動する。
          戻る時はJS側で transition を差し替えて、後ろへ滑るように下がらせる */
       .fighter.issen-charge { transition: transform .1s linear; z-index: 3; }
-      .fighter.left.issen-charge { transform: translateX(150px); }
-      .fighter.right.issen-charge { transform: translateX(-150px); }
+      .fighter.left.issen-charge { transform: translateX(133px); }
+      .fighter.right.issen-charge { transform: translateX(-133px); }
       /* いっせんの白い帯：バトル画面の端から端まで横切る一本の線。
          素材は左右端まで届く横帯なので、モンスターと同サイズで横に繰り返すと
          途切れずに画面幅いっぱいへ繋がる。高さ・足元の位置はモンスターに合わせる */
@@ -4290,8 +4309,8 @@
          方向へ少しだけ後ろに下がる。カウンターの瞬間にクラスを外して
          元の位置へ戻す */
       .fighter.dodge-back { transition: transform .16s ease-out; }
-      .fighter.left.dodge-back { transform: translateX(-34px); }
-      .fighter.right.dodge-back { transform: translateX(34px); }
+      .fighter.left.dodge-back { transform: translateX(-30px); }
+      .fighter.right.dodge-back { transform: translateX(30px); }
       /* モグモールの性質（潜る）：土の中にいる間は姿も状態異常・
          技エフェクト・切り跡・ダメージ数字も一切出さない
          （位置が分からないのがこの性質の芯。fighter ごと隠す）。
@@ -4302,25 +4321,25 @@
       .fighter.mog-launch { animation: mogLaunch .68s ease-out 1; }
       @keyframes mogLaunch {
         0% { transform: translateY(0); }
-        32% { transform: translateY(-72px); }
-        55% { transform: translateY(-72px); }
+        32% { transform: translateY(-63px); }
+        55% { transform: translateY(-63px); }
         100% { transform: translateY(0); }
       }
       /* とっしん：後ろに大きく下がって溜める（解除してから通常の dash で突進する） */
       .fighter.windup { transition: transform .3s ease-out; }
-      .fighter.left.windup { transform: translateX(-38px); }
-      .fighter.right.windup { transform: translateX(38px); }
+      .fighter.left.windup { transform: translateX(-33px); }
+      .fighter.right.windup { transform: translateX(33px); }
       /* つらぬく：少しだけ下がってから、素早く突撃する（全モンスター共通）。
          下がり幅は とっしん（windup）より小さく、突撃は通常の dash
          （.22s）より速い専用の pierce-dash（.11s）で相手に張り付く位置まで詰める */
       .fighter.pullback { transition: transform .22s ease-out; }
-      .fighter.left.pullback { transform: translateX(-18px); }
-      .fighter.right.pullback { transform: translateX(18px); }
+      .fighter.left.pullback { transform: translateX(-16px); }
+      .fighter.right.pullback { transform: translateX(16px); }
       .fighter.pierce-dash { transition: transform .11s linear; z-index: 3; }
-      .fighter.left.pierce-dash { transform: translateX(150px); }
-      .fighter.right.pierce-dash { transform: translateX(-150px); }
+      .fighter.left.pierce-dash { transform: translateX(133px); }
+      .fighter.right.pierce-dash { transform: translateX(-133px); }
       /* ひとやすみ：その場で少し沈む */
-      .fighter.sink { transform: translateY(9px); }
+      .fighter.sink { transform: translateY(8px); }
       /* みをまもる：その場で身を縮めて構える（足元を軸に小さくなる） */
       .fighter.guard-shrink { transform: translateY(6px) scale(.88); transform-origin: 50% 100%; }
       /* その場で小刻みに震える（ウルナイトの変身演出等）：
@@ -4336,9 +4355,9 @@
       .fighter.hop2 { animation: hop2Jump .62s ease-in-out 1; }
       @keyframes hop2Jump {
         0%, 100% { transform: translateY(0); }
-        25% { transform: translateY(-11px); }
+        25% { transform: translateY(-10px); }
         50% { transform: translateY(0); }
-        75% { transform: translateY(-11px); }
+        75% { transform: translateY(-10px); }
       }
       /* ドラピアスの最終パージで鎧とランスが割れる瞬間（33%（1））：
          後ろにのけぞりながら割れる動き。相手と反対側へ下がって
@@ -4348,14 +4367,14 @@
       .fighter.right.purge-recoil { animation: purgeRecoilR .8s ease-out 1; }
       @keyframes purgeRecoilL {
         0% { transform: translate(0, 0); }
-        30% { transform: translate(-18px, -4px); }
-        65% { transform: translate(-16px, -2px); }
+        30% { transform: translate(-16px, -4px); }
+        65% { transform: translate(-14px, -2px); }
         100% { transform: translate(0, 0); }
       }
       @keyframes purgeRecoilR {
         0% { transform: translate(0, 0); }
-        30% { transform: translate(18px, -4px); }
-        65% { transform: translate(16px, -2px); }
+        30% { transform: translate(16px, -4px); }
+        65% { transform: translate(14px, -2px); }
         100% { transform: translate(0, 0); }
       }
       /* ドラピアスの最終パージでレイピアとして構え直す瞬間（「ギンッッ！！！」）：
@@ -16235,7 +16254,10 @@
          瞬間に顔が遅れて切り替わらないようにする */
       preloadImgs([KAEN1_SRC, KAEN2_SRC, "data:image/png;base64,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", "data:image/png;base64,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"].concat(ANKOKU_SRCS));
       /* 群れの最終配置：通り過ぎた先の中心からのずれ（px）。
-         中心の1匹を軸に、上下左右へ大きくばらけて広がる */
+         中心の1匹を軸に、上下左右へ大きくばらけて広がる。
+         ずれはカメラの引き（モンスター112px）に合わせて縮めず、
+         絶対値のまま保つ：群れが相手を通り過ぎて画面の隅々まで
+         広がる描写を、引きの画角でもそのまま残すため */
       var ANKOKU_OFFSETS = [
         [0, 0], [-72, -52], [72, -52], [-82, 42], [82, 42], [0, -92], [-30, 82]
       ];
@@ -17384,7 +17406,7 @@
         var arenaEl = $("arena");
         var arenaW = arenaEl ? arenaEl.clientWidth : 362;
         var centerX = arenaW * (0.06 + Math.random() * 0.88);
-        bolt.style.left = Math.round(centerX - 64) + "px";
+        bolt.style.left = Math.round(centerX - 56) + "px";
         bolt.style.height = Math.round(76 + Math.random() * 18) + "%";
         bolt.classList.remove("on", "phase2");
         void bolt.offsetWidth;
@@ -17532,7 +17554,7 @@
           var arenaW = arenaEl ? arenaEl.clientWidth : 362;
           var bolt = $("lightningFx"), flash = $("stormFlash");
           if (bolt) {
-            bolt.style.left = Math.round(arenaW / 2 - 64) + "px";
+            bolt.style.left = Math.round(arenaW / 2 - 56) + "px";
             bolt.style.height = "94%"; // ステージ中央の床まで
             bolt.classList.remove("on", "phase2");
             void bolt.offsetWidth;
@@ -17581,15 +17603,15 @@
            ダメージとしびれ判定は通常通りで、伝達はログとHP） */
         var targetDived = !!(targetKey && B[targetKey].mogDived && isMogSpecies(B[targetKey]));
         var centerX = targetDived ? arenaW * (0.38 + Math.random() * 0.24)
-          : targetKey === "mine" ? 84
-          : targetKey === "foe" ? arenaW - 84
+          : targetKey === "mine" ? 96
+          : targetKey === "foe" ? arenaW - 96
           : arenaW * (0.42 + Math.random() * 0.16); // 地面は中央付近のどこか
         var bolt = $("lightningFx"), flash = $("stormFlash");
         if (bolt) {
           /* らくらい素材はモンスターと同幅のタイルを縦に繋いだもの。
              タイルの中心を行き先の中心に合わせ、長さは対象の体まで
              （地面の時は床まで）で切る */
-          bolt.style.left = Math.round(centerX - 64) + "px";
+          bolt.style.left = Math.round(centerX - 56) + "px";
           bolt.style.height = (targetKey && !targetDived) ? "74%" : "94%";
           bolt.classList.remove("on", "phase2");
           void bolt.offsetWidth;
@@ -18217,8 +18239,8 @@
         setTx(aEl, aTx0, 0);
         setTx(pEl, pTx0, 0);
         void pEl.offsetWidth;
-        var aKnockTx = pDir * 36;  // 攻撃側：ドラピアスから離れる向きへ
-        var pKnockTx = -pDir * 40; // ドラピアス：相手から離れる向きへ
+        var aKnockTx = pDir * 32;  // 攻撃側：ドラピアスから離れる向きへ
+        var pKnockTx = -pDir * 35; // ドラピアス：相手から離れる向きへ
         setTx(aEl, aKnockTx, 220);
         setTx(pEl, pKnockTx, 200);
         bLater(function () {
@@ -18254,7 +18276,7 @@
                なる自モンスター側は水平反転） */
             var aRect = aEl.getBoundingClientRect();
             var pRect = pEl.getBoundingClientRect();
-            var monW = pRect.width || 128;
+            var monW = pRect.width || 112;
             var desiredCenter = (aRect.left + aRect.width / 2) - pDir * monW * 0.62;
             var baseCenter = (pRect.left + pRect.width / 2) - pKnockTx;
             var appearTx = desiredCenter - baseCenter;
@@ -18310,7 +18332,7 @@
                   }, 280);
                 }, 300);
               }, function (i, willHit, proceed) {
-                setTx(pEl, appearTx + pDir * 26, 60);
+                setTx(pEl, appearTx + pDir * 23, 60);
                 bLater(function () {
                   proceed();
                   setTx(pEl, appearTx, 100);
@@ -18795,12 +18817,12 @@
           var arenaW2 = arenaEl2 ? arenaEl2.clientWidth : 362;
           var defDived = !!(ctx.def.mogDived && isMogSpecies(ctx.def));
           var centerX2 = defDived ? arenaW2 * (0.38 + Math.random() * 0.24)
-            : ctx.defKey === "mine" ? 84 : arenaW2 - 84;
+            : ctx.defKey === "mine" ? 96 : arenaW2 - 96;
           if (boltEl) {
             Array.prototype.forEach.call(boltEl.querySelectorAll("img"), function (im, i) {
               if (im.getAttribute("src") !== boltSrcs[i]) im.src = boltSrcs[i];
             });
-            boltEl.style.left = Math.round(centerX2 - 64) + "px";
+            boltEl.style.left = Math.round(centerX2 - 56) + "px";
             boltEl.style.height = defDived ? "94%" : "74%";
             boltEl.classList.remove("on", "phase2");
             void boltEl.offsetWidth;
@@ -20564,8 +20586,8 @@
         // 元の位置からアリーナ中央へスライドさせる（左右どちらの勝者でも中央が目標）
         var arenaEl = $("arena");
         var arenaW = arenaEl ? arenaEl.clientWidth : 0;
-        var monW = winnerEl.clientWidth || 128;
-        var delta = Math.max(0, arenaW / 2 - 20 - monW / 2);
+        var monW = winnerEl.clientWidth || 112;
+        var delta = Math.max(0, arenaW / 2 - 40 - monW / 2);
         if (winnerKey !== "mine") delta = -delta;
         // レイアウトが確定してから transform を付ける（transitionで滑らかに滑る）
         requestAnimationFrame(function () {
