@@ -26,7 +26,7 @@
         --panel: #000;
         --line: #f8fcff;
         --ink: #f0efe9;
-        --dim: #9c9ca6;
+        --dim: #b4b4be;
         --press: #1b1b1f;
         --accent: #f8fcff;
         --accent-ink: #000;
@@ -76,10 +76,14 @@
         cursor: pointer;
         color: inherit;
       }
+      button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+      }
       .wrap {
         max-width: 430px;
         margin: 0 auto;
-        padding: 24px 14px calc(10px + env(safe-area-inset-bottom));
+        padding: 24px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -108,7 +112,7 @@
       /* 1行目：種族名（旧・段階表記と同じ大きさと太さ） */
       .species {
         color: var(--dim);
-        font-size: 12px;
+        font-size: 13px;
         margin: 0;
       }
       .name {
@@ -483,7 +487,7 @@
         margin: 0 auto;
         /* 上paddingは、左上固定のもどるボタン（上16px＋高さ52px）に
            タイトルや先頭の項目が隠れない高さにする */
-        padding: 84px 20px calc(20px + env(safe-area-inset-bottom));
+        padding: 84px 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         min-height: 100dvh;
         display: flex;
         flex-direction: column;
@@ -821,6 +825,8 @@
         box-sizing: border-box;
       }
       .jukebox-dot.on::before { background: var(--accent); }
+      /* 当たり判定だけ少し広げる（点の見た目と間隔はそのまま） */
+      .jukebox-dot::after { content: ""; position: absolute; inset: -3px; }
       /* 決定ボタンはノートの項目と同じ形 */
       .jukebox-decide {
         background: var(--panel);
@@ -973,7 +979,7 @@
       .diary-days {
         text-align: center;
         font-size: 13px;
-        color: #7a7a86;
+        color: #6b6b76;
         margin: 0 0 14px;
       }
       .diary-entries {
@@ -985,7 +991,7 @@
         overflow: hidden;
       }
       .diary-entry { margin: 0; }
-      .diary-date { font-size: 12px; color: #8a8a96; margin: 0 0 2px; }
+      .diary-date { font-size: 12px; color: #6b6b76; margin: 0 0 2px; }
       .diary-text {
         font-size: 16px;
         font-size: clamp(13px, 2.7cqh, 16.5px);
@@ -995,7 +1001,7 @@
         overflow-wrap: anywhere;
       }
       .diary-sub { font-size: 14px; line-height: 1.6; margin: 0; color: #5c5c66; }
-      .diary-empty { font-size: 15px; color: #8a8a96; text-align: center; margin: 24px 0 0; }
+      .diary-empty { font-size: 15px; color: #6b6b76; text-align: center; margin: 24px 0 0; }
 
       /* ---------- モンスターてちょうとカード ---------- */
       /* モンスターてちょうは本の形で、1ページ目がなまえと わざ、
@@ -2062,6 +2068,8 @@
         line-height: 1;
       }
       .sticker-detail-close:active { color: var(--ink); }
+      /* 当たり判定だけ44px四方へ広げる（×の見た目と位置はそのまま） */
+      .sticker-detail-close::after { content: ""; position: absolute; inset: -5px; }
       .sticker-detail-thumb {
         position: relative;
         flex: none;
@@ -2115,7 +2123,7 @@
         margin-bottom: 12px;
       }
       .sticker-page-title { font-size: 18px; letter-spacing: .08em; margin: 0; font-weight: normal; white-space: nowrap; }
-      .sticker-page-sub { color: #5c5c66; font-size: 11px; margin: 0; min-width: 0; }
+      .sticker-page-sub { color: #5c5c66; font-size: 12px; margin: 0; min-width: 0; }
       .sticker-page-done {
         margin-left: auto;
         background: #17171c;
@@ -2198,7 +2206,7 @@
         z-index: 2;
         background: #17171c;
         color: #f8fcff;
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1;
         padding: 4px 6px;
         transform: rotate(-5deg);
@@ -2210,7 +2218,7 @@
         z-index: 2;
         background: #17171c;
         color: #f8fcff;
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1;
         padding: 4px 6px;
         white-space: nowrap;
@@ -2362,7 +2370,7 @@
       .learn-item .learn-name { font-size:17px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
       .learn-item .learn-cond { font-size:12px; color:var(--dim); margin-top:4px; line-height:1.7; }
       .learn-item .learn-prog { font-size:12px; color:var(--ink); margin-top:3px; line-height:1.7; }
-      .learn-item .badge { font-size:11px; border:2px solid var(--line); padding:2px 7px; white-space:nowrap; }
+      .learn-item .badge { font-size:12px; border:2px solid var(--line); padding:2px 7px; white-space:nowrap; }
       .learn-item .badge.learning { background:var(--accent); color:var(--accent-ink); }
       .learn-item .badge.done { color:var(--dim); border-color:var(--dim); }
       .learn-item:disabled { opacity:.55; cursor:default; }
@@ -2473,6 +2481,7 @@
         line-height: 1;
       }
       .move-detail-close:active { color: var(--ink); }
+      .move-detail-close::after { content: ""; position: absolute; inset: -5px; }
 
       /* ---------- ずかん（シールちょうと同じ形式のノート） ---------- */
       /* 全13種を1体1ページで、白い紙のページに載せる。
@@ -2565,7 +2574,7 @@
       .save-warn {
         flex: none;
         text-align: center;
-        font-size: 12px;
+        font-size: 13px;
         color: var(--dim);
         margin: 2px 0 0;
       }
@@ -2638,7 +2647,7 @@
       }
       .opt:active { background: var(--press); }
       .opt:disabled { opacity: .35; cursor: default; }
-      .opt .sub { font-size: 11px; color: var(--dim); }
+      .opt .sub { font-size: 12px; color: var(--dim); }
       .opt img {
         width: 56px; height: 56px;
         image-rendering: pixelated;
@@ -3137,7 +3146,7 @@
         max-width: 430px;
         margin: 0 auto;
         /* 上paddingは、左上固定のもどるボタンにタイトルやアリーナが隠れない高さにする */
-        padding: 84px 14px calc(14px + env(safe-area-inset-bottom));
+        padding: 84px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -4677,7 +4686,7 @@
       }
       .rensei-card-name { font-size: 16px; line-height: 1.3; }
       .rensei-card-sub {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--dim);
         line-height: 1.55;
         text-align: center;
@@ -5107,8 +5116,8 @@
         <button class="tab sub-tab" type="button" id="stickerTab" aria-label="シール"><img class="icon" src="data:image/png;base64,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" alt="" /><img class="tab-frame" src="data:image/png;base64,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" alt="" /></button>
       </div>
 
-      <p class="msg" id="msg"></p>
-      <p class="save-warn" id="saveWarn" hidden>きろくが ほぞんできなかった</p>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <p class="save-warn" id="saveWarn" role="alert" hidden>きろくが ほぞんできなかった</p>
 
       <div class="panel-slot">
       <div class="panel" id="playPanel">
@@ -5805,8 +5814,8 @@
             <div class="victory-shade" id="victoryShade" aria-hidden="true"></div>
             </div>
           </div>
-          <p class="msg" id="battleLog"></p>
-          <p class="battle-result" id="battleResult"></p>
+          <p class="msg" id="battleLog" role="status" aria-live="polite"></p>
+          <p class="battle-result" id="battleResult" role="status" aria-live="polite"></p>
           <p class="battle-reward" id="battleReward" hidden><img src="data:image/png;base64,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" alt="" /><span id="battleRewardText"></span></p>
           <!-- れんせんの合間（1戦目・2戦目に勝った後）：勝敗・ほしくず・
                次の戦いとHP・カード選択・ここでやめるまで全部のせた
