@@ -7786,8 +7786,10 @@
           shopOwned: { wall: [], floor: [], track: [] },
           /* カードのデコ { bg, photo, frame, text, face, stickers, seals } と、
              持っているシール／シール帳で見たシールのキー一覧。
-             赤ちゃんに戻ってもそのまま残す。最初から持っているのは
-             よるのレコードだけで、見た事にしてある */
+             デコは赤ちゃんに戻ってもそのまま残すが、クリアの証
+             （seals と clearItems）は赤ちゃんに戻ると外れる。
+             最初から持っているのは よるのレコードだけで、
+             見た事にしてある */
           card: defaultCard(),
           stickerOwned: ["recNight"],
           stickerSeen: ["recNight"],
@@ -7811,7 +7813,7 @@
           bgmTrack: "night",
           /* 日記（おもいで）：出来事を時系列に蓄積する。1件＝{ d:"YYYY-MM-DD", text:"本文", sub:"結果行（任意）" }。
              記録するのは 出会い／進化／技の習得／ともだちとのバトル（コード対戦のみ・あきらめた場合は付けない）／
-             赤ちゃんに戻った の5種類だけ。人形戦は記録しない。
+             赤ちゃんに戻った／おうかんの付いたカードを読み込んだ の6種類だけ。人形戦は記録しない。
              最初の1件は必ず「出会い」で、新規セーブは開始日が入る */
           diary: [{ d: todayStr(new Date()), text: "であい", sub: "" }],
           /* 一生の記録：シール帳のもらいかたの判定にも使う。
@@ -15709,7 +15711,7 @@
         var keepHoshikuzu = S.hoshikuzu; // ほしくずもそのまま残す
         var keepShopOwned = S.shopOwned; // 買った壁・床・曲もそのまま残す
         var keepRoom = S.room; // 部屋の模様替えもそのまま残す
-        var keepCard = S.card; // カードのデコとシール帳もそのまま残す
+        var keepCard = S.card; // カードのデコとシール帳は残す（クリアの証は下で外す）
         var keepStickerOwned = S.stickerOwned;
         var keepStickerSeen = S.stickerSeen;
         var keepSound = S.sound; // 音声設定もそのまま残す（オフにしたのに戻らないように）
@@ -15739,6 +15741,15 @@
         S.stickerOwned = normalizeStickerOwned(keepStickerOwned, S);
         S.stickerSeen = normalizeStickerSeen(keepStickerSeen, S.stickerOwned);
         S.card = pruneUnownedCardStickers(normalizeCard(keepCard), S);
+        /* クリアの証（おうかん）と、クリアした時の おくりもの・
+           にんぎょうの思い出は、赤ちゃんに戻ると外れる（本人の決定。
+           その姿で取りに行った証なので、新しい姿には付いてこない。
+           また取りに行けば付け直せる）。デコと貼ってあるシールは
+           そのまま。コレクションに保存したカード自体は別の1枚
+           なので触らない。おうかんをもらった事は、おもいでに
+           記録が残る（recordCrownDiary） */
+        S.card.seals = [];
+        S.card.clearItems = { gifts: [], dolls: [] };
         // 遊びボーナスも段階ポイントと同じ扱いで0にリセットする（freshStateの初期値で既に0だが明示する）
         S.playBonus = { power: 0, speed: 0, tough: 0 };
         // 段階リセットに含める：おなかのキューも空にし、ステータスを再計算（全て0）する
@@ -21505,6 +21516,28 @@
         }
         return myData();
       }
+      /* おうかんの付いたカードを読み込んだら、おもいでに残す
+         （本人の決定）。証そのものは赤ちゃんに戻ると外れるが、
+         もらった事の記録は一生残る。記録した時は true。
+         onlyIfMissing の時（まったく同じカードを読み直した時）は、
+         同じ記録が既にあれば足さない。この仕様より前に保存した
+         おうかんカードも、読み直せば記録が付き、何度読み直しても
+         増えない。新しいカードとして保存できた時は、その都度
+         記録する（同じおうかんをもう一度取りに行った分も残る） */
+      function recordCrownDiary(entry, onlyIfMissing) {
+        var crown = null;
+        knownCardSeals(entry && entry.card).forEach(function (seal) {
+          if (DUNGEON_CROWN_SEAL_IDS.indexOf(seal.id) >= 0) crown = seal;
+        });
+        if (!crown) return false;
+        var text = collectionDisplayName(entry) + "が " + crown.name + "を もらった！";
+        if (onlyIfMissing && Array.isArray(S.diary) &&
+            S.diary.some(function (e) { return e && e.text === text; })) {
+          return false;
+        }
+        addDiary(text);
+        return true;
+      }
       /* 読み取ったカードをコレクションへ保存する。
          戻り値 { status: "added"／"duplicate"／"full"／"invalid", index }。
          まったく同じカードは重ねて保存せず、既にある番号を返す。
@@ -21517,6 +21550,9 @@
         for (var i = 0; i < S.cardCollection.length; i++) {
           var existing = normalizeCollectionEntry(S.cardCollection[i]);
           if (existing && collectionEntryKey(existing) === key) {
+            /* 保存済みのおうかんカードを読み直した時も、おもいでに
+               記録が無ければ付ける（recordCrownDiary） */
+            if (recordCrownDiary(entry, true)) save();
             return { status: "duplicate", index: i };
           }
         }
@@ -21524,6 +21560,7 @@
           return { status: "full", index: -1 };
         }
         S.cardCollection.push(entry);
+        recordCrownDiary(entry, false);
         /* 「カード」シールのもらいかた（コレクションに保存する）の
            記録。消しても記録は残るので、一度もらえたら取り上げない */
         if (!isRecord(S.life)) S.life = {};
@@ -21545,10 +21582,12 @@
         for (var i = 0; i < S.cardCollection.length; i++) {
           var existing = normalizeCollectionEntry(S.cardCollection[i]);
           if (existing && collectionEntryKey(existing) === key) {
+            if (recordCrownDiary(entry, true)) save();
             return { status: i === index ? "same" : "duplicate" };
           }
         }
         S.cardCollection[index] = entry;
+        recordCrownDiary(entry, false);
         save();
         return { status: "replaced" };
       }
