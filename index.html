@@ -91,6 +91,138 @@
         height: 100dvh;
       }
 
+      /* ---------- 入口画面（じゅうみんカード必須） ----------
+         開くたびに最初に出る。黒い星空＋本人の描いた「せんたくし」
+         枠ボタンで、ドードータウンの入口と文法を揃える。
+         未登録の間は「へやにはいる」を出さず、カードを読み込む
+         ボタンと「じゅうみんカードをつくる」（まちやくばへの
+         入口）だけにする。登録済みは覚えたカードそのものを出し、
+         「へやにはいる」と「じゅうみんカードをへんこうする」。
+         上下ギリギリには置かない（上36px＋safe-area、下88px＋
+         safe-area。画面が低い時は入口の中だけスクロールする） */
+      #entrance {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: #000;
+        color: #f2f0e6;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        transition: opacity .65s ease;
+      }
+      #entrance.leaving { opacity: 0; pointer-events: none; }
+      #entrance[hidden] { display: none; }
+      #entranceStars {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #entranceInner {
+        position: relative;
+        min-height: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: calc(36px + env(safe-area-inset-top, 0px)) 20px
+                 calc(88px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      /* 読み込んだじゅうみんカード。そのままの姿で見せる */
+      #entranceCardImg {
+        display: block;
+        width: min(440px, calc(100vw - 40px));
+        height: auto;
+        margin: 0 0 30px;
+        filter: drop-shadow(0 10px 34px rgba(0, 0, 0, .55));
+      }
+      #entranceCardImg[hidden] { display: none; }
+      #entranceCardImg.pop { animation: entrance-card-pop .38s cubic-bezier(.2, 1.6, .4, 1); }
+      @keyframes entrance-card-pop {
+        0% { opacity: 0; transform: scale(.82); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      .entrance-frame-btn {
+        display: block;
+        width: min(360px, calc(100vw - 40px));
+        min-height: 64px;
+        padding: 10px 22px;
+        font-family: inherit;
+        text-align: center;
+        letter-spacing: .06em;
+        white-space: nowrap;
+        background: #000;
+        color: #f2f0e6;
+        border: 8px solid transparent;
+        border-radius: 0;
+        border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAACACAYAAAB9V9ELAAACa0lEQVR4nO3cQWoDMRAAQY/Z/39Z+YEnsIlZ6KqrdNBNjWA0r8U552x7AIBnmZn5tP7+1kEAgOcQAAAQJAAAIEgAAECQAACAIAEAAEECAACC5u6c/zJmCAD8g7vf9HgBAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAg6No2mPMHgOfZ7uftnwAvAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABF3bhnPOx/WZ+bPDAAC/s93PGy8AABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAErUP85+6gIQDwdbN81OMFAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAoB//Zhj+cYexnwAAAABJRU5ErkJggg==);
+        border-image-slice: 16 fill;
+        border-image-width: 8px;
+        border-image-repeat: stretch;
+        image-rendering: pixelated;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .entrance-frame-btn:active { color: #ffd75e; transform: translateY(2px); }
+      .entrance-frame-btn:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+      .entrance-frame-btn[hidden] { display: none; }
+      .entrance-frame-btn:disabled { opacity: .55; cursor: default; }
+      #entranceNote {
+        margin: 0 0 26px;
+        text-align: center;
+        font-size: 17px;
+        letter-spacing: .08em;
+        line-height: 1.7;
+        color: #f2f0e6;
+      }
+      #entranceNote[hidden] { display: none; }
+      #entranceEnterBtn { font-size: clamp(20px, 5.6vw, 22px); }
+      #entranceCardBtn, #entranceTownHallLink,
+      #entranceReplaceBtn, #entranceReplaceCancelBtn {
+        font-size: clamp(16px, 4.6vw, 18px);
+        margin-top: 16px;
+      }
+      #entranceEnterBtn[hidden] + #entranceCardBtn { margin-top: 0; }
+      #entranceReplaceBtn { margin-top: 0; }
+      /* カードが無い人への、まちやくばへの入口。
+         未登録の時だけ、読み込むボタンと同じ枠でその下に出す */
+      #entranceTownHallLink { text-decoration: none; }
+      /* 読み込みの結果の一言。場所を先に取っておき、出ても
+         ボタンや案内がずれないようにする */
+      #entranceStatus {
+        margin: 18px 0 0;
+        min-height: 24px;
+        text-align: center;
+        font-size: 15px;
+        line-height: 1.7;
+        letter-spacing: .08em;
+        color: #b9bcd0;
+        white-space: pre-line;
+        opacity: 1;
+        transition: opacity .5s ease;
+      }
+      #entranceStatus.fade { opacity: 0; }
+      /* ホーム画面に追加していない人への一言。
+         追加済み（単独表示）の時は出さない */
+      #entranceHomeNote {
+        margin: 22px 0 0;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: .08em;
+        line-height: 1.7;
+        color: #b9bcd0;
+      }
+      #entranceHomeNote[hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) {
+        #entrance { transition: none; }
+        #entranceCardImg.pop { animation: none; }
+        #entranceStatus { transition: none; }
+      }
+
       /* ---------- 上部：名前と一生の記録 ---------- */
       .head { text-align: center; }
       /* 窓の下に続く要素（ボタン列・メッセージ・パネル）。
@@ -5202,6 +5334,58 @@
     </style>
   </head>
   <body>
+    <!-- 入口画面：じゅうみんカードが無いと部屋に入れない。
+         登録済みの見た目は下の先読みスクリプトが描画前にそろえ、
+         本体の判定・読み込み・入室はメインスクリプトの入口の所。
+         べつの人のカードを読んだ時だけ、かえる／やめておくの
+         確認ボタンに切り替わる（部屋のノート下の登録し直しと
+         同じ確認） -->
+    <section id="entrance" aria-label="モンスタールームの入口">
+      <canvas id="entranceStars" aria-hidden="true"></canvas>
+      <div id="entranceInner">
+        <img id="entranceCardImg" alt="よみこんだ じゅうみんカード" hidden />
+        <p id="entranceNote">じゅうみんカードが　ないと<br />はいれないよ</p>
+        <button id="entranceEnterBtn" class="entrance-frame-btn" type="button" hidden>へやにはいる</button>
+        <button id="entranceCardBtn" class="entrance-frame-btn" type="button">じゅうみんカードを　よみこむ</button>
+        <a id="entranceTownHallLink" class="entrance-frame-btn" href="https://choco-dinosaur.pages.dev/card.html">じゅうみんカードをつくる</a>
+        <button id="entranceReplaceBtn" class="entrance-frame-btn" type="button" hidden>この カードに かえる</button>
+        <button id="entranceReplaceCancelBtn" class="entrance-frame-btn" type="button" hidden>やめておく</button>
+        <p id="entranceStatus" aria-live="polite"></p>
+        <p id="entranceHomeNote">ホーム画面に　ついかすると<br />つづきから　あそべるよ</p>
+      </div>
+    </section>
+    <input id="entranceCardFile" type="file" accept="image/*" hidden
+           aria-label="じゅうみんカードの がぞう" />
+    <script>
+      /* 入口の登録済みの見た目だけ、描画される前に先読みして
+         そろえる（未登録の見た目が一瞬出てから切り替わるのを
+         防ぐ）。登録済み＝セーブのじゅうみんカードと、入口に
+         覚えたカード画像のIDが一致する時だけ。本判定・検証は
+         メインスクリプトの入口の所が行い、ここは最初の見た目の
+         先決めだけ。キーはメインスクリプトと同じ文字列 */
+      (function () {
+        try {
+          if (window.matchMedia("(display-mode: standalone)").matches ||
+              window.navigator.standalone) {
+            document.getElementById("entranceHomeNote").hidden = true;
+          }
+          var s = JSON.parse(localStorage.getItem("raising-proto-v1") || "null");
+          var pc = s && s.playerCard;
+          var saved = JSON.parse(localStorage.getItem("monster-room-resident-card-v1") || "null");
+          if (!pc || typeof pc.id !== "string" || !saved ||
+              saved.id !== pc.id || typeof saved.img !== "string" ||
+              saved.img.indexOf("data:image/") !== 0) return;
+          var img = document.getElementById("entranceCardImg");
+          img.src = saved.img;
+          img.hidden = false;
+          document.getElementById("entranceNote").hidden = true;
+          document.getElementById("entranceEnterBtn").hidden = false;
+          document.getElementById("entranceCardBtn").textContent =
+            "じゅうみんカードをへんこうする";
+          document.getElementById("entranceTownHallLink").hidden = true;
+        } catch (e) {}
+      })();
+    </script>
     <div class="wrap">
       <header class="head">
         <p class="species" id="speciesLabel">ベビー</p>
@@ -6119,6 +6303,13 @@
       var KEY = "raising-proto-v1"; // 部屋の先読みスクリプト（.stage 直後）にも同じキー文字列がある
       var BACKUP_KEY = KEY + "-backup";   // 保存のたびに、直前のメインの値をここへ退避する
       var CORRUPT_KEY = KEY + "-corrupt"; // メインもバックアップも読めなかった時、壊れた文字列をここへ残す
+      /* 入口に覚えるじゅうみんカード画像 { id, img } の置き場。
+         セーブ本体（playerCard）とは別キーで、次に開いた時も
+         入口にそのカードを出すために持つ。IDがセーブの登録と
+         一致する時だけ登録済みとして扱う（入口の所） */
+      var ENTRANCE_CARD_KEY = "monster-room-resident-card-v1";
+      var entranceEntered = false;    // 「へやにはいる」を押して部屋に入ったか
+      var entranceRegistered = false; // 入口で入室できる状態か（カード登録済み）
       var EVOLVE_POINTS_AT = 10;   // この段階の進化ポイント合計がこの値で進化（ポイントはUIに出さない）
       /* 遊び1回あたりの進化ポイント：その種類の疲れレベル（0〜5）で決まる（逓減）
          レベル0→1.0 / 1→0.85 / 2→0.7 / 3→0.55 / 4→0.4 / 5→0.3。
@@ -8532,6 +8723,15 @@
          別タブが保存した分を古い中身で上書きする事故も減る） */
       var lastSavedJson = null;
       function save() {
+        /* セーブはじゅうみんカードとセットで生まれる：入口で
+           カードを登録する前（部屋に入る前で、登録も無い間）は
+           書き込まない。開いただけでは新しいセーブは生まれず、
+           既存セーブが残っていても上書きしない。登録した瞬間
+           （receivePlayerCard／replacePlayerCard）と、部屋に
+           入った後は今まで通り保存する（引き継ぎコードで
+           登録の無いセーブに上書きした場合も、入室後なので
+           そのまま保存される） */
+        if (!entranceEntered && !normalizePlayerCard(S.playerCard)) return;
         try {
           var json = JSON.stringify(S);
           if (json === lastSavedJson) { setSaveWarn(false); return; }
@@ -9471,8 +9671,12 @@
          鳴らさず、相手選びの画面を開く処理側の syncBgm で部屋の曲を
          そのまま流す（鳴っていたら途切れずに続く） */
       function unlockBgm(e) {
-        bgmUnlocked = true;
         var t = e && e.target;
+        /* 入口画面の間は部屋の曲を鳴らし始めない。「へやにはいる」
+           を押したタップで解禁して、そのまま部屋の曲が始まる */
+        if (!entranceEntered &&
+            !(t && t.closest && t.closest("#entranceEnterBtn"))) return;
+        bgmUnlocked = true;
         if (t && t.closest && t.closest("#battleBtn, #lightBtn, #bgmSoundToggle, #seSoundToggle")) return;
         syncBgm();
       }
@@ -13762,6 +13966,9 @@
          カードは pendingResidentCard に控える */
       var magicCardMode = "read";
       var pendingResidentCard = null;
+      /* 確認待ちカードの画像ファイル。かえると決めた時に、入口に
+         覚えているカード画像もそのカードへ更新するために控える */
+      var pendingResidentCardFile = null;
       var magicCardBook = createNotebook({
         viewport: "magicCardViewport", pages: "magicCardPages", cover: "magicCardCover",
         coverLabel: "じゅうみんカードの 表紙。よこに スワイプ、または 左右キーで めくれる",
@@ -13867,6 +14074,7 @@
             var pc = normalizePlayerCard(S.playerCard);
             if (magicCardMode === "register" && pc && pc.id !== player.id) {
               pendingResidentCard = player;
+              pendingResidentCardFile = file;
               return "「" + (player.name || "なまえ") + "」の カードだね。" +
                 "いまの「" + (pc.name || "なまえ") + "」の カードから かえる？" +
                 "かえると、ほしくずは つぎに ふえたぶんから うけとれるよ";
@@ -13877,13 +14085,19 @@
       $("magicCardReplaceBtn").addEventListener("click", function () {
         if (!pendingResidentCard) return;
         var data = pendingResidentCard;
+        var file = pendingResidentCardFile;
         pendingResidentCard = null;
+        pendingResidentCardFile = null;
         $("magicCardMessage").textContent = replacePlayerCard(data);
+        /* 入口に覚えているカードも、新しいカードへ更新する
+           （次に開いた時、入口に新しいカードが出る） */
+        if (file) rememberEntranceCardImage(data.id, file);
         renderMagicCardPage();
         scrollMagicCardToMessage();
       });
       $("magicCardReplaceCancel").addEventListener("click", function () {
         pendingResidentCard = null;
+        pendingResidentCardFile = null;
         $("magicCardMessage").textContent = "いまの カードのままに したよ";
         renderMagicCardPage();
       });
@@ -22802,7 +23016,24 @@
           if (String(text).trim().indexOf("CHC1-") === 0) {
             var player = decodePlayerCard(text);
             if (!player) { onMessage("カードじゃ なかった…"); return; }
-            onMessage(onPlayer ? onPlayer(player) : receivePlayerCard(player));
+            var pcBefore = normalizePlayerCard(S.playerCard);
+            var playerMsg = onPlayer ? onPlayer(player)
+              : receivePlayerCard(player);
+            /* 受け取りが成立した読み込み（初めての登録・同じ
+               カードの更新）では、入口に覚えているカード画像も
+               このカードへ更新する。ダンジョン帰りの更新カードを
+               部屋の中で読み込んだら、次に開いた時の入口にも
+               最新のカードが出る。べつの人のカード（受け付け
+               なかった時・かえる確認待ちの時）と、累計が受け取り
+               済みより小さい古いカードでは、入口のカードを
+               古い姿に戻さない */
+            var pcAfter = normalizePlayerCard(S.playerCard);
+            if (pcAfter && pcAfter.id === player.id &&
+                !(pcBefore && pcBefore.id === player.id &&
+                  player.hoshikuzu < pcBefore.received)) {
+              rememberEntranceCardImage(player.id, file);
+            }
+            onMessage(playerMsg);
             return;
           }
           var data = decodeCode(text);
@@ -22810,6 +23041,295 @@
           onData(data);
         });
       }
+      /* ---- 入口画面（じゅうみんカード必須） ----
+         開くたびに出る黒い星空の入口。ドードータウンの入口と
+         文法を揃える：未登録は「じゅうみんカードが　ないと
+         はいれないよ」と「じゅうみんカードを　よみこむ」
+         「じゅうみんカードをつくる」（まちやくばへの入口）だけ
+         で、入るボタンは出さない。登録済みは覚えたカードを出し、
+         「へやにはいる」と「じゅうみんカードをへんこうする」。
+         登録済み＝セーブの登録（S.playerCard）と、入口に覚えた
+         カード画像（ENTRANCE_CARD_KEY）のIDが一致する時だけ。
+         どちらか欠けたら未登録の見た目で、カードを読み込めば
+         その場で登録（ほしくずの受け取りも receivePlayerCard
+         のまま）して入れるようになる。べつの人のカードは
+         受け付けず、かえる確認を出してからだけ登録し直す
+         （部屋のノート下の登録し直しと同じ確認。入口で
+         行き止まりにならないため） */
+      var entranceStatusTimer = null;
+      var pendingEntranceCard = null;      // かえる確認待ちのカード
+      var pendingEntranceCardFile = null;  // そのカードの画像ファイル
+      var entranceCardImageSeq = 0;        // 画像の覚え直しの世代（古い変換を捨てる）
+      function showEntranceStatus(message, clearAfterMs) {
+        if (entranceStatusTimer) {
+          clearTimeout(entranceStatusTimer);
+          entranceStatusTimer = null;
+        }
+        var el = $("entranceStatus");
+        el.classList.remove("fade");
+        el.textContent = message;
+        if (clearAfterMs) {
+          entranceStatusTimer = setTimeout(function () {
+            el.classList.add("fade");
+            entranceStatusTimer = setTimeout(function () {
+              el.textContent = "";
+              el.classList.remove("fade");
+              entranceStatusTimer = null;
+            }, 500);
+          }, clearAfterMs);
+        }
+      }
+      function setEntranceMode(registered) {
+        entranceRegistered = registered;
+        $("entranceEnterBtn").hidden = !registered;
+        $("entranceNote").hidden = registered;
+        $("entranceTownHallLink").hidden = registered;
+        $("entranceCardBtn").hidden = false;
+        $("entranceReplaceBtn").hidden = true;
+        $("entranceReplaceCancelBtn").hidden = true;
+        $("entranceCardBtn").textContent = registered
+          ? "じゅうみんカードをへんこうする"
+          : "じゅうみんカードを　よみこむ";
+        if (!registered) $("entranceCardImg").hidden = true;
+      }
+      /* べつの人のカードを読んだ時の確認：入る／読み込む／
+         つくるを隠して、かえる／やめておくだけにする */
+      function showEntranceConfirm() {
+        $("entranceEnterBtn").hidden = true;
+        $("entranceNote").hidden = true;
+        $("entranceCardBtn").hidden = true;
+        $("entranceTownHallLink").hidden = true;
+        $("entranceReplaceBtn").hidden = false;
+        $("entranceReplaceCancelBtn").hidden = false;
+      }
+      function showEntranceCardImage(src, pop) {
+        var img = $("entranceCardImg");
+        img.src = src;
+        img.hidden = false;
+        if (pop && !entranceEntered) {
+          img.classList.remove("pop");
+          void img.offsetWidth;
+          img.classList.add("pop");
+        }
+      }
+      /* カード画像を覚えられる形にする（ドードータウン入口と
+         同じ方式）。そのままの大きさで入るものはそのまま、
+         大きすぎるものだけ少し小さくする。保存容量に収まら
+         なかった時は、小さくした形でもう一度だけ試す */
+      function entranceCardImageData(file, shrink, done) {
+        var finished = false;
+        var finish = function (src) {
+          if (finished) return;
+          finished = true;
+          done(src);
+        };
+        setTimeout(function () { finish(null); }, 5000);
+        if (!shrink && file.size <= 2500000) {
+          var reader = new FileReader();
+          reader.onload = function () { finish(reader.result); };
+          reader.onerror = function () { finish(null); };
+          reader.readAsDataURL(file);
+          return;
+        }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, 880 / img.naturalWidth);
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(img.naturalWidth * scale);
+            cv.height = Math.round(img.naturalHeight * scale);
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            finish(cv.toDataURL("image/jpeg", 0.92));
+          } catch (e) { URL.revokeObjectURL(url); finish(null); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); finish(null); };
+        img.src = url;
+      }
+      /* 入口に覚えているカード画像を、このカードへ更新する。
+         入口での登録・へんこう、部屋の中での更新カードの
+         読み込み、登録し直しの確定から呼ばれる。覚えられ
+         なくても、この画面では登録済みのまま入れる */
+      function rememberEntranceCardImage(id, file) {
+        var seq = ++entranceCardImageSeq;
+        var store = function (src, shrunk) {
+          if (!src || seq !== entranceCardImageSeq) return;
+          var pc = normalizePlayerCard(S.playerCard);
+          if (!pc || pc.id !== id) return;
+          showEntranceCardImage(src, true);
+          try {
+            localStorage.setItem(ENTRANCE_CARD_KEY,
+              JSON.stringify({ id: id, img: src }));
+          } catch (e) {
+            if (!shrunk) {
+              entranceCardImageData(file, true, function (small) {
+                store(small, true);
+              });
+            }
+          }
+        };
+        entranceCardImageData(file, false, function (src) {
+          store(src, false);
+        });
+      }
+      /* 覚えているカードがあれば、入口を登録済みの見た目で開く。
+         セーブの登録とIDが一致する時だけ（どちらか欠けたら
+         未登録で、読み込み直せば登録し直せる） */
+      function recallEntranceCard() {
+        var pc = normalizePlayerCard(S.playerCard);
+        var saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(ENTRANCE_CARD_KEY));
+        } catch (e) { saved = null; }
+        if (!pc || !saved || saved.id !== pc.id ||
+            typeof saved.img !== "string" ||
+            saved.img.indexOf("data:image/") !== 0) {
+          setEntranceMode(false);
+          return;
+        }
+        setEntranceMode(true);
+        showEntranceCardImage(saved.img, false);
+      }
+      /* ホーム画面から開いている時は、追加の案内は要らない */
+      if (window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone) {
+        $("entranceHomeNote").hidden = true;
+      }
+      recallEntranceCard();
+      $("entranceCardBtn").addEventListener("click", function () {
+        if (cardImageReading) return;
+        $("entranceCardFile").click();
+      });
+      $("entranceCardFile").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = ""; // 同じ画像をもう一度選べるようにする
+        if (!file) return;
+        var readOk = false;
+        $("entranceCardBtn").disabled = true;
+        $("entranceEnterBtn").disabled = true;
+        showEntranceStatus("よみこんでいるよ…");
+        readCardImage(file,
+          function () { return !entranceEntered; },
+          function () {
+            showEntranceStatus(
+              "これは モンスターの カードだね。じゅうみんカードを よみこんでね");
+          },
+          function (msg) {
+            $("entranceCardBtn").disabled = false;
+            $("entranceEnterBtn").disabled = false;
+            if (msg) showEntranceStatus(msg, readOk ? 3000 : 0);
+          },
+          function (player) {
+            var pc = normalizePlayerCard(S.playerCard);
+            /* べつの人のカードはそのまま受け付けず、かえる
+               確認を出す（ほしくずは つぎに ふえたぶんから） */
+            if (pc && pc.id !== player.id) {
+              pendingEntranceCard = player;
+              pendingEntranceCardFile = file;
+              showEntranceConfirm();
+              return "「" + (player.name || "なまえ") + "」の カードだね。\n" +
+                "いまの「" + (pc.name || "なまえ") + "」の カードから かえる？\n" +
+                "かえると、ほしくずは つぎに ふえたぶんから うけとれるよ";
+            }
+            var stale = !!(pc && player.hoshikuzu < pc.received);
+            var gained = pc
+              ? Math.max(0, player.hoshikuzu - pc.received)
+              : countValue(player.hoshikuzu);
+            receivePlayerCard(player);
+            readOk = true;
+            setEntranceMode(true);
+            var label = (stale && pc.name) ? pc.name
+              : (player.name || "なまえ");
+            return label + "でとうろくしたよ！" +
+              (gained > 0
+                ? "\nほしくずを " + gained + "こ うけとったよ" : "");
+          });
+      });
+      $("entranceReplaceBtn").addEventListener("click", function () {
+        if (!pendingEntranceCard) return;
+        var data = pendingEntranceCard;
+        var file = pendingEntranceCardFile;
+        pendingEntranceCard = null;
+        pendingEntranceCardFile = null;
+        replacePlayerCard(data);
+        if (file) rememberEntranceCardImage(data.id, file);
+        setEntranceMode(true);
+        showEntranceStatus((data.name || "なまえ") + "でとうろくしたよ！", 3000);
+      });
+      $("entranceReplaceCancelBtn").addEventListener("click", function () {
+        pendingEntranceCard = null;
+        pendingEntranceCardFile = null;
+        setEntranceMode(entranceRegistered);
+        if (entranceRegistered) {
+          /* 確認の間に隠していたカードを戻す */
+          var img = $("entranceCardImg");
+          if (img.getAttribute("src")) img.hidden = false;
+        }
+        showEntranceStatus("いまの カードのままに したよ", 3000);
+      });
+      /* 「へやにはいる」: 登録済みの時だけ入れる。星空が消えて、
+         部屋が現れる。クリック側でも未登録を止める */
+      $("entranceEnterBtn").addEventListener("click", function () {
+        if (entranceEntered) return;
+        if (!entranceRegistered || !normalizePlayerCard(S.playerCard)) {
+          showEntranceStatus("じゅうみんカードが　ないと　はいれないよ", 4000);
+          return;
+        }
+        entranceEntered = true;
+        applyDecay();
+        render();
+        save();
+        var entrance = $("entrance");
+        entrance.classList.add("leaving");
+        setTimeout(function () { entrance.hidden = true; }, 700);
+      });
+      /* 入口画面の星空（じゅうみんカードを作る時・ドードー
+         タウンの入口と同じ）。部屋に入ったら止める */
+      (function entranceStarfield() {
+        var cv = $("entranceStars");
+        var ctx = cv.getContext("2d");
+        var stars = [];
+        var reduced =
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function resize() {
+          cv.width = window.innerWidth;
+          cv.height = window.innerHeight;
+          stars = [];
+          var n = Math.floor(cv.width * cv.height / 6500);
+          for (var i = 0; i < n; i++) {
+            stars.push({ x: Math.random() * cv.width,
+                         y: Math.random() * cv.height,
+                         r: Math.random() < 0.12 ? 2 : 1,
+                         p: Math.random() * Math.PI * 2,
+                         s: 0.4 + Math.random() * 0.9 });
+          }
+          draw(0);
+        }
+        function draw(t) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            var a = reduced ? 0.85
+              : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 * st.s + st.p));
+            ctx.fillStyle = "rgba(240,242,255," + a.toFixed(3) + ")";
+            ctx.fillRect(st.x, st.y, st.r, st.r);
+          }
+        }
+        window.addEventListener("resize", function () {
+          if (!$("entrance").hidden) resize();
+        });
+        resize();
+        if (!reduced) {
+          (function loop(t) {
+            if ($("entrance").hidden) return;
+            draw(t || 0);
+            requestAnimationFrame(loop);
+          })(0);
+        }
+      })();
+
       /* ---- ガチャ ----
          ホームの2段目から開く。ハンドルをタップするとほしくずが
          入り（2コマ目で青いほしくずが見える）、そのままタップで
@@ -23413,9 +23933,10 @@
          ページ自体は一切スクロールしないので、touchmove を丸ごと抑止する。
          タップ（click）は touchmove を伴わないため今まで通り効く。 */
       document.addEventListener("touchmove", function (e) {
-        // バトル画面とメニュー画面の中だけはスクロールを許す（育成画面は今まで通り固定）
+        // バトル画面とメニュー画面と入口画面の中だけはスクロールを許す（育成画面は今まで通り固定）
         if (battleBg.classList.contains("on") && battleBg.contains(e.target)) return;
         if (menuBg.classList.contains("on") && menuBg.contains(e.target)) return;
+        if (!$("entrance").hidden && $("entrance").contains(e.target)) return;
         e.preventDefault();
       }, { passive: false });
     </script>
