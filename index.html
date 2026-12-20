@@ -1333,6 +1333,7 @@
       /* 種族名は個体名の上に小さく添える（チェキの下余白に書く感じ） */
       .techou-species {
         text-align: center;
+        white-space: nowrap;
         font-size: 5.6cqw;
         line-height: 1.2;
         color: var(--card-dim);
@@ -8162,7 +8163,7 @@
          読み取ったカード（過去の自分の子・友達の子）を保存し、
          バトルで「たたかう子」として選べるようにする。
          1件の形はバトルコードを読み戻した形（decodeCode）と同じ
-         { name, stage, cv, av, stats, moves, card } で、そのまま
+         { name, stage, cv, av, stats, moves, card, ownerId } で、そのまま
          バトルの自分側のデータとして使える。枠数は自分の子を
          含めた合計（cardSlots、初期4・最大10）で、保存できる
          枚数は枠数−1。将来通貨で拡張する時は cardSlots を
@@ -8197,7 +8198,14 @@
           av: av,
           stats: stats,
           moves: normalizeMoves(Array.isArray(e.moves) ? e.moves : null, e.stage, cv, av),
-          card: normalizeCard(e.card)
+          card: normalizeCard(e.card),
+          /* その子の持ち主のプレイヤーID（QRの中だけのもの。
+             IDの入っていない昔のカードは null のまま残し、
+             ここで自分のIDに書き換えたりはしない） */
+          ownerId: normalizeOwnerId(e.ownerId),
+          /* 持ち主のじゅうみん名（カード表示の「○○の［種族名］」用。
+             QRに入っていない昔のカードは空文字で、種族名だけ出る） */
+          ownerName: normalizeOwnerName(e.ownerName)
         };
       }
       /* 同じカードかどうか：正規化した中身がまったく同じもの。
@@ -8227,9 +8235,71 @@
          壊れた形は未登録として読み込む（受け取り済みの上限も
          一緒に捨てるので、次に読み込んだカードで登録し直せる）。
          名前はカード側の上限（12文字）より少し広めに切る */
+      /* モンスターカードの持ち主のプレイヤーIDの検証。
+         じゅうみんカード（CHC1-）のIDと同じ16バイトの16進文字列で、
+         カードのQRの中だけに入る（ID自体は見た目に出さない。
+         じゅうみん名はカードの1行目に出る）。
+         ベビーは1匹で、街とダンジョンでは自分の子だけが戦うので、
+         そちらではこのIDで「自分の子か」を判別する。部屋の中では
+         友達の子も今まで通り使える。IDの入っていない昔のカードは
+         null として読み、部屋ではそのまま使える */
+      function normalizeOwnerId(v) {
+        return typeof v === "string" && /^[0-9a-f]{32}$/.test(v) ? v : null;
+      }
+      /* 自分の子のカードを発行する時に刻むID：登録済みの
+         じゅうみんカードのIDそのもの。未登録なら null
+         （入口で登録が必須なので、ふだんは必ず入る） */
+      function myOwnerId() {
+        var pc = normalizePlayerCard(S && S.playerCard);
+        return pc ? pc.id : null;
+      }
+      /* 持ち主のじゅうみん名の検証。じゅうみんカードの名前の上限
+         （12文字）にそろえ、改行などの空白は落とす。空なら
+         「分からない」として空文字（表示は種族名だけになる） */
+      function normalizeOwnerName(v) {
+        if (typeof v !== "string") return "";
+        return Array.from(v.replace(/\s+/g, " ").trim()).slice(0, 12).join("");
+      }
+      /* 自分の子のカードに刻む・表示するじゅうみん名：
+         登録済みのじゅうみんカードの名前そのもの */
+      function myOwnerName() {
+        var pc = normalizePlayerCard(S && S.playerCard);
+        return pc ? normalizeOwnerName(pc.name) : "";
+      }
+      /* カード1行目の表示「［住民名］の［種族名］」。
+         住民名はデータに刻まれたものを使い、刻まれていない昔の
+         カードでも持ち主が自分（ID一致）なら登録名で補う。
+         友達の名前が分からない時は従来通り種族名だけ */
+      function cardSpeciesLabel(data) {
+        var species = speciesName(data.stage, data.cv, data.av);
+        var owner = normalizeOwnerName(data.ownerName);
+        if (!owner && data.ownerId && data.ownerId === myOwnerId()) {
+          owner = myOwnerName();
+        }
+        return owner ? owner + "の" + species : species;
+      }
+      /* カード1行目を要素へ入れる。住民名（最大12文字）＋「の」＋
+         種族名（最大6文字）でも1行に収まるよう、文字数に応じて
+         大きさを下げる（半角は半分の幅で数える。字間 .14em 分も
+         見込む）。短い時は従来の大きさ（baseCqw）のまま */
+      function setCardSpecies(el, data, baseCqw) {
+        if (!el) return;
+        var label = cardSpeciesLabel(data);
+        el.textContent = label;
+        var chars = Array.from(label);
+        var units = chars.reduce(function (a, ch) {
+          return a + (ch.charCodeAt(0) < 128 ? 0.55 : 1);
+        }, 0) + 0.14 * Math.max(0, chars.length - 1);
+        var size = Math.min(baseCqw || 5.6, 97 / Math.max(1, units));
+        el.style.fontSize = size.toFixed(2) + "cqw";
+      }
+      /* 自分の子のカード表示用データ（1行目の判定に使う分だけ） */
+      function myCardSpeciesData() {
+        return { stage: S.stage, cv: S.childVariant, av: S.adultVariant,
+                 ownerId: myOwnerId(), ownerName: myOwnerName() };
+      }
       function normalizePlayerCard(v) {
-        if (!isRecord(v) || typeof v.id !== "string" ||
-            !/^[0-9a-f]{32}$/.test(v.id)) return null;
+        if (!isRecord(v) || !normalizeOwnerId(v.id)) return null;
         return {
           id: v.id,
           name: Array.from(typeof v.name === "string" ? v.name : "")
@@ -8559,6 +8629,9 @@
                 moves: normalizeMoves(Array.isArray(gg.moves) ? gg.moves : null, gg.stage, gcv, gav),
                 // デコを持たない旧セーブの滞在中の子は、デコ無しのカードで見える
                 card: normalizeCard(gg.card),
+                // 持ち主のID（カードのQR用。昔のカードの子は null）
+                ownerId: normalizeOwnerId(gg.ownerId),
+                ownerName: normalizeOwnerName(gg.ownerName),
                 until: Math.min(gg.until, Date.now() + GUEST_STAY_MS)
               };
             }
@@ -12679,12 +12752,14 @@
           var g = guestData();
           paintCardQr(prefix, g && g.stats ? {
             name: g.name || "", stage: g.stage, cv: g.cv, av: g.av,
-            stats: g.stats, moves: g.moves.slice(), card: c
+            stats: g.stats, moves: g.moves.slice(), card: c,
+            ownerId: g.ownerId, ownerName: g.ownerName
           } : null);
         } else {
           paintCardQr(prefix, {
             name: S.name || "", stage: stage, cv: cv, av: av,
-            stats: finalStats(), moves: S.moves.slice(), card: c
+            stats: finalStats(), moves: S.moves.slice(), card: c,
+            ownerId: myOwnerId(), ownerName: myOwnerName()
           });
         }
         return c;
@@ -12711,7 +12786,7 @@
         ["book", "preview"].forEach(function (prefix) {
           paintTechouCard(prefix, S.card, S.stage, S.childVariant, S.adultVariant, null);
           $(prefix + "Img").alt = mySpecies();
-          $(prefix + "Species").textContent = mySpecies();
+          setCardSpecies($(prefix + "Species"), myCardSpeciesData());
           $(prefix + "Name").textContent = displayName();
           fillStaticMoves($(prefix + "Moves"));
         });
@@ -13376,7 +13451,7 @@
           onSlot: function (i) { decoSlot = i; renderCardEdit(); }
         });
         $("editImg").alt = mySpecies();
-        $("editSpecies").textContent = mySpecies();
+        setCardSpecies($("editSpecies"), myCardSpeciesData());
         $("editName").textContent = displayName();
         fillStaticMoves($("editMoves"));
         syncDecoColorTabs();
@@ -15505,7 +15580,7 @@
            デコ無しの古いコードの子は初期値のカードになる */
         paintTechouCard("guestTechou", g.card, g.stage, g.cv, g.av, null);
         $("guestTechouImg").alt = speciesName(g.stage, g.cv, g.av);
-        $("guestTechouSpecies").textContent = speciesName(g.stage, g.cv, g.av);
+        setCardSpecies($("guestTechouSpecies"), g);
         $("guestTechouName").textContent = g.name ? g.name : "なまえは まだない";
         renderGuestTechouMoves();
         /* コレクションへの保存ボタン：一言は開くたび消し、強さを
@@ -16559,7 +16634,9 @@
           stage: S.stage, cv: S.childVariant, av: S.adultVariant,
           stats: finalStats(),   // 対戦コードには最終ステータス（基礎値＋お菓子分＋遊びボーナス）を入れる
           moves: S.moves.slice(),
-          card: normalizeCard(S.card) // カードのデコもコードに入れて、相手のカードで見えるようにする
+          card: normalizeCard(S.card), // カードのデコもコードに入れて、相手のカードで見えるようにする
+          ownerId: myOwnerId(), // 発行者のID（登録済みじゅうみんカードのID）
+          ownerName: myOwnerName() // 発行者のじゅうみん名（カード表示とQRに入る）
         };
       }
       /* カード左下のQRに入れる短いコード（NM2-）。
@@ -16567,8 +16644,8 @@
          そのままQRにしていたため、モジュールが61×61と細かくなり、
          保存画像（QRの1マス約3px）をLINE等で縮小・JPEG圧縮すると
          読み取れなかった。そこで中身をバイト列に詰めて短くし
-         （ふだんは30〜50文字、名前10文字＋じぶんの色4つでも
-         100文字未満）、QRのモジュールを大きくした。
+         （持ち主のID入りでもふだんは50〜75文字ほど）、
+         QRのモジュールを大きくした。
          並びは [段階・系統 1バイト][強さ3つ 各2バイト（×100）]
          [わざ2つ 各1バイト][表情 1バイト][色4つ]
          [シール3つ 各1バイト][名前（UTF-8、残り全部）]。
@@ -16582,14 +16659,30 @@
          [0][証の番号…] を足して持つ。クリアした時に持っていた
          おくりものと にんぎょうも、同じ並びの中に192以上の
          番号で持つ（clearItemsToBytes。証の番号は191以下）。
-         証も思い出も無いカードは今までとまったく同じ並びなので、
-         既存のカードは変わらない。
+         その子の持ち主のプレイヤーID（じゅうみんカードのIDと
+         同じ16バイト）は、同じ並びの最後に [255][ID 16バイト] で
+         持つ。255は証（191以下）にも思い出（192〜254）にも
+         使わない番号なので、区切りとしてそのまま読める。
+         持ち主のじゅうみん名（カード表示の「○○の［種族名］」用）は
+         その後ろに [0][名前（UTF-8）] で持つ。名前の入っていない
+         昔のカードはそのまま読め、表示は種族名だけになる
+         （自分の子だけは登録名で補う）。友達のカードを作り直す
+         時は、IDと同じく名前もそのまま書き戻す
+         証も思い出もIDも無いカードは今までとまったく同じ並び
+         なので、既存のカードは変わらない。IDの無い昔のカードも
+         部屋では今まで通り読める（街とダンジョンでは、自分の子
+         かどうか判別できないので読み込めない扱いになる）。
+         友達のカードを作り直す時は、その子のIDをそのまま
+         書き戻す（発行した人のIDに書き換えない）。
          証付きカードを証を知らない古い側で読むと、名前の後ろの
          見えない文字として無視され、その子自体は名前・強さ・
          わざ・デコそのままに読み込める（証と思い出だけが
          見えない）。思い出を知らない側でも、その番号は
          知らない証として保持され、カードを作り直す時にそのまま
-         書き戻される。証と思い出を知っている側は、証を写真枠の
+         書き戻される。ID付きカードをIDを知らない古い側で読む
+         互換は約束しない（その子は読めても、IDのバイトが証や
+         思い出の番号として拾われてしまうため）。証と思い出を
+         知っている側は、証を写真枠の
          右上の角に、おくりもの→にんぎょうを写真の左の枠に
          そろえて並べ、カードを作り直す時も番号をそのまま
          書き戻すので、証と思い出はその子のカードに残り続ける。
@@ -16667,16 +16760,34 @@
           bytes.push(nameUtf.charCodeAt(i));
         }
         /* クリアの証と、クリアした時に持っていた おくりものと
-           にんぎょう：名前の後ろに [0][証の番号…][思い出の番号…]
-           を足す（思い出は192以上。clearItemsToBytes）。
-           どちらも無い時は足さないので、今までのカードのコードは
+           にんぎょうと、持ち主のプレイヤーIDとじゅうみん名：
+           名前の後ろに [0][証の番号…][思い出の番号…]
+           [255][ID 16バイト][0][じゅうみん名（UTF-8）] を足す
+           （思い出は192以上。clearItemsToBytes。255はIDの区切りで、
+           証にも思い出にも使わない。じゅうみん名はIDがある時だけ）。
+           どれも無い時は足さないので、今までのカードのコードは
            1文字も変わらない。証や思い出を知らない古い側でも
            その子はそのまま読み込め、思い出の番号は知らない証と
            して保持され、カードを作り直す時にそのまま書き戻される */
         var tail = c.seals.concat(clearItemsToBytes(c.clearItems));
-        if (tail.length) {
+        var ownerId = normalizeOwnerId(d.ownerId);
+        var ownerName = ownerId ? normalizeOwnerName(d.ownerName) : "";
+        if (tail.length || ownerId) {
           bytes.push(0);
           tail.forEach(function (id) { bytes.push(id); });
+          if (ownerId) {
+            bytes.push(255);
+            for (var oi = 0; oi < 16; oi++) {
+              bytes.push(parseInt(ownerId.slice(oi * 2, oi * 2 + 2), 16));
+            }
+            if (ownerName) {
+              bytes.push(0);
+              var ownerUtf = unescape(encodeURIComponent(ownerName));
+              for (var oj = 0; oj < ownerUtf.length; oj++) {
+                bytes.push(ownerUtf.charCodeAt(oj));
+              }
+            }
+          }
         }
         var bin = "";
         bytes.forEach(function (b) { bin += String.fromCharCode(b); });
@@ -16685,7 +16796,9 @@
       }
       /* NM2-コードを読み戻す。形が壊れていれば null。
          戻り値は decodeCode と同じ { name, stage, cv, av, stats,
-         moves, card } */
+         moves, card, ownerId, ownerName }（ownerId は持ち主の
+         プレイヤーID、ownerName は持ち主のじゅうみん名。
+         入っていない昔のカードは null／空文字で、そのまま読める） */
       function decodeQrCode(str) {
         var b64 = str.slice(4).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
@@ -16738,16 +16851,44 @@
           if (si < 0) return null;
           stickers.push(si === 0 ? null : (QR_STICKER_KEYS[si - 1] || null));
         }
-        /* 名前（UTF-8）の後ろに [0][証の番号…][思い出の番号…] が
-           付いていることがある（クリア証カード）。0の手前までが
-           名前で、後ろは証（191以下）とクリアの思い出（192以上。
-           クリアした時の おくりものと にんぎょう）。
-           付いていない今までのカードはそのまま読める */
+        /* 名前（UTF-8）の後ろに [0][証の番号…][思い出の番号…]
+           [255][持ち主のID 16バイト][0][じゅうみん名（UTF-8）] が
+           付いていることがある（クリア証カードと、ID入りの
+           新しいカード）。0の手前までが名前で、後ろは証（191以下）と
+           クリアの思い出（192〜254。クリアした時の おくりものと
+           にんぎょう）と、255の区切りの後ろの持ち主のIDと名前。
+           付いていない今までのカードはそのまま読め、IDは null・
+           名前は空文字になる。255の後ろが16バイトに満たない・
+           17バイト目が0でない壊れた形は、ID無しとして読む
+           （その子自体は部屋で使える） */
         var nameBytes = [], tailBytes = [], inTail = false;
         while (pos < bytes.length) {
           var nb = bytes[pos++];
           if (!inTail && nb === 0) { inTail = true; continue; }
           if (inTail) tailBytes.push(nb); else nameBytes.push(nb);
+        }
+        var ownerId = null;
+        var ownerName = "";
+        var ownerMark = tailBytes.indexOf(255);
+        if (ownerMark >= 0) {
+          var ownerBytes = tailBytes.slice(ownerMark + 1);
+          tailBytes = tailBytes.slice(0, ownerMark);
+          if (ownerBytes.length === 16 ||
+              (ownerBytes.length > 17 && ownerBytes[16] === 0)) {
+            ownerId = ownerBytes.slice(0, 16).map(function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("");
+            if (ownerBytes.length > 17) {
+              var ownerRaw = "";
+              ownerBytes.slice(17).forEach(function (b) {
+                ownerRaw += String.fromCharCode(b);
+              });
+              try {
+                ownerName = normalizeOwnerName(
+                  decodeURIComponent(escape(ownerRaw)));
+              } catch (e3) { ownerName = ""; }
+            }
+          }
         }
         var tail = splitSealTail(tailBytes);
         var nameRaw = "";
@@ -16765,7 +16906,9 @@
             text: colors[3], face: QR_FACE_KEYS[faceIdx],
             stickers: stickers, seals: tail.seals,
             clearItems: tail.clearItems
-          })
+          }),
+          ownerId: ownerId,
+          ownerName: ownerName
         };
       }
       /* カード画像のQRから読んだ文字列を、その子のデータに戻す。
@@ -16804,7 +16947,8 @@
           var nm = sliceName(o.n);
           // カードのデコと証：新コードにだけ入っている。無い（旧コード）場合はデコ無し・証無しの初期値
           var card = normalizeCard(o.d);
-          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card };
+          /* NM1-の昔のカードに持ち主のIDとじゅうみん名は入っていない */
+          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card, ownerId: null, ownerName: "" };
         } catch (e) { return null; }
       }
 
@@ -21195,6 +21339,11 @@
           // カードのデコも控える（終了後に遊びに来た子のカードで見せるため。
           // ここで落とすと、コードにデコが入っていても初期値のカードになる）
           card: normalizeCard(foeData.card),
+          // 持ち主のIDとじゅうみん名も控える（遊びに来た子のカードの
+          // 「○○の［種族名］」とQRに載せるため。ここで落とすと、
+          // コードに名前が入っていても来客のカードに載らない）
+          ownerId: normalizeOwnerId(foeData.ownerId),
+          ownerName: normalizeOwnerName(foeData.ownerName),
           isRandom: !!foeData.isRandom
         };
         /* たたかう子も同じく控える（再戦でも同じ子でたたかうため。
@@ -21205,6 +21354,9 @@
           stats: { power: mineSrc.stats.power, speed: mineSrc.stats.speed, tough: mineSrc.stats.tough },
           moves: mineSrc.moves ? mineSrc.moves.slice() : mineSrc.moves,
           card: normalizeCard(mineSrc.card),
+          // 持ち主のIDとじゅうみん名も相手と同じく控える
+          ownerId: normalizeOwnerId(mineSrc.ownerId),
+          ownerName: normalizeOwnerName(mineSrc.ownerName),
           fromCollection: !!mineSrc.fromCollection
         };
         /* れんせんのバフ：一度取ったられんせんの間ずっと続くので、
@@ -22024,6 +22176,9 @@
             moves: normalizeMoves(B.foeData.moves, B.foeData.stage, B.foeData.cv, B.foeData.av),
             // カードのデコも同じく、相手のカードで見せるために持つ
             card: normalizeCard(B.foeData.card),
+            // 持ち主のIDもそのまま持つ（自分のIDに書き換えない）
+            ownerId: normalizeOwnerId(B.foeData.ownerId),
+            ownerName: normalizeOwnerName(B.foeData.ownerName),
             until: Date.now() + GUEST_STAY_MS
           };
           guestFaceOverride = null;
@@ -22693,7 +22848,7 @@
         card.appendChild(portrait);
         var species = document.createElement("p");
         species.className = "techou-species";
-        species.textContent = speciesName(data.stage, data.cv, data.av);
+        setCardSpecies(species, data);
         card.appendChild(species);
         var nameRow = document.createElement("div");
         nameRow.className = "techou-name-row";
@@ -22728,7 +22883,7 @@
         paintCardQrBox(qr, {
           name: data.name || "", stage: data.stage, cv: data.cv, av: data.av,
           stats: data.stats, moves: normalizeMoves(data.moves, data.stage, data.cv, data.av),
-          card: c
+          card: c, ownerId: data.ownerId, ownerName: data.ownerName
         });
         return card;
       }
@@ -22755,7 +22910,7 @@
         card.appendChild(portrait);
         var species = document.createElement("span");
         species.className = "techou-species";
-        species.textContent = speciesName(data.stage, data.cv, data.av);
+        setCardSpecies(species, data, 6.4);
         card.appendChild(species);
         var nameRow = document.createElement("span");
         nameRow.className = "techou-name-row";
@@ -22943,7 +23098,7 @@
         ownWrap.querySelector(".collection-slot").disabled = cardImageReading;
         grid.appendChild(ownWrap);
         S.cardCollection.forEach(function (entry, i) {
-          var species = speciesName(entry.stage, entry.cv, entry.av);
+          var species = cardSpeciesLabel(entry);
           var wrap = buildCollectionSlot(entry,
             entry.name ? species : "コレクション", {
               selected: fighterChosen && selectedFighterIndex === i,
