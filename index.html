@@ -132,12 +132,17 @@
         align-items: center;
         justify-content: center;
       }
-      /* 読み込んだじゅうみんカード。そのままの姿で見せる */
+      /* 読み込んだじゅうみんカード。そのままの姿で見せる。
+         角はカード実寸（86×54mmで半径3mm）と同じ割合で
+         切り取る。透明な角を持つ新しいカード画像では
+         見た目は変わらず、昔JPEG化されて角が黒くなった
+         覚え方をしているカードでも黒い角が出ない */
       #entranceCardImg {
         display: block;
         width: min(440px, calc(100vw - 40px));
         height: auto;
         margin: 0 0 30px;
+        border-radius: 3.4884% / 5.5556%;
         filter: drop-shadow(0 10px 34px rgba(0, 0, 0, .55));
       }
       #entranceCardImg[hidden] { display: none; }
@@ -1246,6 +1251,9 @@
            paintTechouCard が差し替える */
         --card-frame: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABgCAYAAADy8ayIAAABfklEQVR4nO3aQQqDMBBAUS3ewU3vf832AiWRWovw39smCzfzCYzrvj+XidfsAnBb6+jw8a+vAO5HACBMACBMACBMACBMACBMACBsW87v+Yd7RuBSs/kdnnsBQJgAQJgAQJgAQJgAQJgAQJgAQNh24I49P9zXbD79BwB8JgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQth2485qcr7/4EOArs/kc8gKAMAGAMAGAMAGAMAGAMAGAMAGAsG2Z7/Fne8ZTe0jgUsP59gKAMAGAMAGAMAGAMAGAMAGAMAGAsDdpOAoQeLvfsAAAAABJRU5ErkJggg==");
         --card-photo-frame: url("data:image/png;base64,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");
+        /* カード外側のフチの色。paintCardDeco が「わくの色」と
+           同じ色を入れる（じゅうみんカードとそろえた形） */
+        --card-edge: #17171c;
         position: relative;
         container-type: inline-size;
         width: min(300px, 88vw, 46dvh);
@@ -1260,8 +1268,44 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+        /* じゅうみんカードとそろえた角丸とフチ。角丸は実寸
+           （54×86mmのカードで半径3mm）と同じ割合。
+           フチは下の ::before で描く（太さはカード幅の2%で、
+           てちょうの中・完成形・拡大表示・保存画像の
+           どの大きさでも同じ割合になる）。
+           色は「わくの色」と同じ（--card-edge） */
+        border-radius: 5.5556% / 3.4884%;
+        overflow: hidden;
         /* 黒い画面の上に置いた1枚として、硬い影で浮かせる */
         box-shadow: 6px 6px 0 #26262e;
+      }
+      /* カード外側のフチ：54×86の輪（外形は半径3、内側は
+         1.08＝幅の2%だけ内側で半径1.92）を型にして、
+         わくの色で塗る。カードの縦横比は常に54:86なので、
+         どの表示サイズでもフチの太さと角の丸みが
+         保存画像（renderCardImage の塗り分け）と
+         ぴったり同じ割合になる。中身より先に描かれるので、
+         シールや思い出はフチの上に貼れる（保存画像と同じ）。
+         型が使えない環境では、内側の影で近い太さに描く */
+      .techou-page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow: inset 0 0 0 2.439cqw var(--card-edge);
+      }
+      @supports ((-webkit-mask-image: none) or (mask-image: none)) {
+        .techou-page::before {
+          background: var(--card-edge);
+          box-shadow: none;
+          -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 86' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M3 0h48a3 3 0 0 1 3 3v80a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zM3 1.08h48a1.92 1.92 0 0 1 1.92 1.92v80a1.92 1.92 0 0 1-1.92 1.92H3a1.92 1.92 0 0 1-1.92-1.92V3A1.92 1.92 0 0 1 3 1.08z'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 86' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M3 0h48a3 3 0 0 1 3 3v80a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zM3 1.08h48a1.92 1.92 0 0 1 1.92 1.92v80a1.92 1.92 0 0 1-1.92 1.92H3a1.92 1.92 0 0 1-1.92-1.92V3A1.92 1.92 0 0 1 3 1.08z'/%3E%3C/svg%3E");
+          -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+        }
       }
       /* 写真の部分：部屋の窓と同じ暗い地に、その子の絵を置く。
          わざとシールの場所を空けるため、幅はほんの少しだけ絞る。
@@ -1509,7 +1553,9 @@
         image-rendering: pixelated;
         pointer-events: none;
         display: block;
-        filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .3));
+        /* 影もカードの大きさに比例させる（保存画像でも
+           どの画面から保存しても同じ割合になる） */
+        filter: drop-shadow(1.2195cqw 1.2195cqw 0 rgba(0, 0, 0, .3));
       }
       .techou-sticker.empty-hidden { visibility: hidden; }
       button.techou-sticker { pointer-events: auto; cursor: pointer; }
@@ -1541,7 +1587,7 @@
         image-rendering: pixelated;
         display: block;
         flex: none;
-        filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .3));
+        filter: drop-shadow(1.2195cqw 1.2195cqw 0 rgba(0, 0, 0, .3));
       }
       .card-seal + .card-seal { margin-left: -6cqw; }
       /* 本の簡易カードは写真が大きく、角が上・右に寄るので、
@@ -1552,7 +1598,8 @@
       }
       .collection-mini-card .card-seal {
         width: 19cqw; height: 19cqw;
-        filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .3));
+        /* 簡易カードでも影はカード幅の約1%にそろえる */
+        filter: drop-shadow(1.163cqw 1.163cqw 0 rgba(0, 0, 0, .3));
       }
       .collection-mini-card .card-seal + .card-seal { margin-left: -5.5cqw; }
       /* クリアした時に持っていた おくりものと にんぎょう：
@@ -1586,7 +1633,7 @@
         image-rendering: pixelated;
         display: block;
         flex: none;
-        filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .3));
+        filter: drop-shadow(.813cqw .813cqw 0 rgba(0, 0, 0, .3));
       }
       /* おくりものと にんぎょうの境目だけ、少し間を空ける */
       .clear-items img.clear-items-doll-first { margin-top: 2.4cqw; }
@@ -1597,6 +1644,9 @@
         top: 8.98cqw;
         width: 10.14cqw;
         height: 96cqw;
+      }
+      .collection-mini-card .clear-items img {
+        filter: drop-shadow(.775cqw .775cqw 0 rgba(0, 0, 0, .3));
       }
 
       /* ---------- カードのデコ（編集画面・シールコレクション） ---------- */
@@ -3512,8 +3562,9 @@
          高さに合わせて伸び縮みし、どの画面でもスクロールせず
          1ページに収まる。
          バトルのたたかう子選択（.collection-grid 以下）は
-         今まで通りの3列の枠で、地・写真・文字の色はその子の
-         デコをそのまま使う（buildCollectionSlot が入れる） */
+         3列のタイルで、地・写真・文字の色はその子のデコを
+         そのまま使い、輪郭はカードと同じ角丸＋フチ（フチの色は
+         「わくの色」。buildCollectionSlot が入れる） */
       .collection-note { text-align: center; }
       /* 本の下の一言（あきわくの案内／保存・削除などの結果） */
       .collection-book-note {
@@ -3559,7 +3610,17 @@
       .collection-book-card {
         width: min(100%, calc((50cqh - 3px) * .6279));
         flex: none;
+        /* フチは完成形と同じ ::before の輪（幅の2%）。
+           本に並ぶ小さい姿なので、外側の影だけ少し細くする */
         box-shadow: 4px 4px 0 rgba(23, 23, 28, .3);
+      }
+      /* 型が使えない環境の影だけ、簡易カードの余白
+         （左右7%）に合わせて太さを寄せる */
+      .collection-mini-card::before {
+        box-shadow: inset 0 0 0 2.326cqw var(--card-edge);
+      }
+      @supports ((-webkit-mask-image: none) or (mask-image: none)) {
+        .collection-mini-card::before { box-shadow: none; }
       }
       /* 簡易カード（本に並ぶ姿）：完成形と同じ地・写真・枠・文字の
          色と表情で、写真を大きくし、種族名・個体名・わざ名だけを
@@ -3640,7 +3701,7 @@
         padding: 8px 4px;
         background: rgba(255, 255, 255, .55);
         border: 2px dashed #b9b9c4;
-        border-radius: 0;
+        border-radius: 5.5556% / 3.4884%;
         color: #5c5c66;
         display: flex;
         flex-direction: column;
@@ -3659,6 +3720,7 @@
         aspect-ratio: 54 / 86;
         flex: none;
         border: 2px dashed #d5d5de;
+        border-radius: 5.5556% / 3.4884%;
         box-sizing: border-box;
       }
       .collection-book-page .book-page-no { padding-top: 6px; }
@@ -3672,7 +3734,15 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
+        /* タイル幅を基準にフチの太さ（幅の約2%）を決めるため */
+        container-type: inline-size;
       }
+      /* たたかう子選択のタイル：輪郭はカードの基準形とそろえる。
+         角丸はカードと同じ割合（幅の5.5556%）、フチは一番外側で
+         幅の約2%・色は「わくの色」（--card-edge を
+         buildCollectionSlot が入れる）。フチは中身の配置を
+         ずらさないよう内側の影で描き、角の外には地の色を
+         出さない（border-radius で切り取る） */
       .collection-slot {
         position: relative;
         display: flex;
@@ -3682,18 +3752,23 @@
         width: 100%;
         flex: 1;
         min-height: 0;
-        padding: 6px 6px 7px;
+        /* 旧い3px枠の分を padding に移し、中身の配置と
+           タイルの外寸は今まで通り保つ */
+        padding: 9px 9px 10px;
         background: var(--panel);
-        border: 3px solid var(--line);
-        border-radius: 0;
+        border: none;
+        border-radius: 5.5556% / 3.4884%;
+        box-shadow: inset 0 0 0 2px var(--card-edge, #17171c);
+        box-shadow: inset 0 0 0 2cqw var(--card-edge, #17171c);
+        overflow: hidden;
         color: var(--ink);
         text-align: center;
       }
       /* 地の色はデコの色をインラインで入れるので、押した感触は
          明るさで示す（あきわくだけは地の色も変わる） */
       .collection-slot:active { background: var(--press); filter: brightness(.92); }
-      /* 選んでいる子：枠の外側にもう一重、白い線を引いて示す
-         （カードの地が白でも黒でも見える） */
+      /* 選んでいる子：フチの外側にもう一重、白い線を引いて示す
+         （カードの地が白でも黒でも見える。線は角丸に沿う） */
       .collection-slot.selected {
         outline: 3px solid var(--line);
         outline-offset: 3px;
@@ -3776,8 +3851,8 @@
       .collection-moves { min-height: 2.7em; white-space: pre-line; }
       /* あきわく：破線の枠で、タップするとカード画像の読み込みになる */
       .collection-slot.empty {
-        border-style: dashed;
-        border-color: var(--dim);
+        border: 2px dashed var(--dim);
+        box-shadow: none;
         color: var(--dim);
         justify-content: center;
         min-height: 148px;
@@ -5900,12 +5975,16 @@
           <button class="back-icon-btn back-fixed" type="button" id="cardCollectionBack" aria-label="もどる"><img src="data:image/png;base64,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" alt="" /></button>
         </div>
         <!-- カードの拡大表示：本の簡易カードをタップすると、シールまで
-             貼ってある完成形が大きく出る。いれかえ／けすもここで
-             できる。もどるで本の同じページへ戻る。中身は
+             貼ってある完成形が大きく出る。画像保存（新しい形のPNGで
+             再発行）といれかえ／けすもここでできる。保存ボタンは
+             自分の子・来客のカードと同じ文言・同じ見た目で、カードの
+             すぐ下に置く。もどるで本の同じページへ戻る。中身は
              openCollectionDetail が作る -->
         <div class="menu-view" id="menuCollectionCardDetail" hidden>
           <h2 class="howto-title">カード</h2>
           <div id="collectionDetailCardWrap"></div>
+          <button class="menu-item card-save-open" type="button" id="collectionDetailSaveBtn">カードを がぞうで ほぞん</button>
+          <p class="battle-note collection-note" id="collectionDetailSaveNote" role="status" hidden></p>
           <div class="collection-detail-actions" id="collectionDetailActions" hidden>
             <button class="collection-detail-btn" type="button" id="collectionDetailReplace">いれかえ</button>
             <button class="collection-detail-btn" type="button" id="collectionDetailDelete">けす</button>
@@ -11520,6 +11599,7 @@
         if (id === "menuCard") schedulePrepareCardImage("preview");
         else if (id === "menuGuestTechou") schedulePrepareCardImage("guestTechou");
         else if (id === "menuTechou") schedulePrepareCardImage("book");
+        else if (id === "menuCollectionCardDetail") schedulePrepareCardImage("collectionDetail");
       }
       function backToNote() { showMenuView("menuItems"); }
       function openMenu() {
@@ -13024,6 +13104,8 @@
            「おまかせ」）は色付け済みの絵が無いので、白い枠の絵を型に
            して --card-frame-color で塗る（.custom-frame） */
         var frameColor = decoEffectiveColor(c, "frame");
+        /* カード外側のフチは、わくの色と同じにする */
+        page.style.setProperty("--card-edge", frameColor);
         var customFrame = isCustomDecoColor(c.frame) ||
           (!c.frame && isCustomDecoColor(c.bg));
         page.classList.toggle("custom-frame", customFrame);
@@ -13195,6 +13277,23 @@
         ctx.fillRect(rect.x * scale, rect.y * scale, rect.w * scale, rect.h * scale);
         ctx.restore();
       }
+      /* カード外側の角丸の形（じゅうみんカードと同じ割合：
+         半径は54×86mmのカードで3mm、幅の3/54） */
+      function cardOuterPath(ctx, w, h, inset) {
+        var r = Math.max(0, w * 3 / 54 - inset);
+        var x = inset, y = inset, rw = w - inset * 2, rh = h - inset * 2;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + rw - r, y);
+        ctx.arcTo(x + rw, y, x + rw, y + r, r);
+        ctx.lineTo(x + rw, y + rh - r);
+        ctx.arcTo(x + rw, y + rh, x + rw - r, y + rh, r);
+        ctx.lineTo(x + r, y + rh);
+        ctx.arcTo(x, y + rh, x, y + rh - r, r);
+        ctx.lineTo(x, y + r);
+        ctx.arcTo(x, y, x + r, y, r);
+        ctx.closePath();
+      }
       /* 枠の絵を置く。じぶんで作った色の時は白い枠の絵をその色に
          塗り替えてから置く（画面のマスク塗りと同じ） */
       function drawCardFrame(ctx, img, rect, scale, tint) {
@@ -13250,19 +13349,23 @@
          黒い模様、暗いカードは白い地）で、影は付けない。
          モジュールは画像のピクセル境界に合わせて描き、境目が
          ぼやけて読み取りにくくならないようにする。
-         画面の実測 rect は環境によって高さが幅よりわずかに大きく
-         なることがある。その高さのまま地を塗ると、模様（幅基準の
-         正方形）の下に地の色の余白が増えて、QRが縦に伸びて見える。
-         なので地も模様も幅基準の正方形で描き、下端を画面の位置に
-         揃える（シールの列と下端が揃うのは画面と同じ） */
+         位置と大きさはQRそのものの実測ではなく、囲む「わく」の
+         実測から決める：わくは幅基準の正方形（下端は画面の位置。
+         実測の高さが環境によって幅よりわずかに大きくなることが
+         あるため）で、QRはその内側に画面と同じ割合
+         （外形26.4cqw・余白1.2cqw、.techou-qr 参照）で
+         ぴったり中央に置く。実測同士のわずかな差でQRだけが
+         わくの中でずれることがない */
       function drawCardQr(ctx, snapQr, scale) {
         if (!snapQr) return;
         var qr = qrForCode(snapQr.code);
         if (!qr) return;
-        var rect = snapQr.rect;
-        var side = rect.w * scale;
-        var x0 = rect.x * scale;
-        var y0 = (rect.y + rect.h) * scale - side;
+        var fr = snapQr.frameRect || snapQr.rect;
+        var frameSide = fr.w * scale;
+        var inset = frameSide * (1.2 / 26.4);
+        var side = frameSide - inset * 2;
+        var x0 = fr.x * scale + inset;
+        var y0 = (fr.y + fr.h - fr.w) * scale + inset;
         ctx.fillStyle = snapQr.bg || "#ffffff";
         ctx.fillRect(Math.round(x0), Math.round(y0),
           Math.round(side), Math.round(side));
@@ -13293,6 +13396,7 @@
         var snap = {
           w: origin.width, h: origin.height,
           bg: window.getComputedStyle(page).backgroundColor,
+          edge: (page.style.getPropertyValue("--card-edge") || "").trim() || "#17171c",
           portraitRect: cardRelRect(portrait, origin),
           portraitBg: window.getComputedStyle(portrait).backgroundColor,
           photoFrameSrc: cardFrameSrc(page, "--card-photo-frame",
@@ -13363,11 +13467,29 @@
           var scale = 1080 / snap.w;
           var canvas = document.createElement("canvas");
           canvas.width = 1080;
-          canvas.height = Math.round(snap.h * scale);
+          /* 高さはカードの縦横比54:86から決める（表示中の
+             実測の丸めで1pxずれないよう、1080×86/54=1720） */
+          canvas.height = Math.round(canvas.width * 86 / 54);
           var ctx = canvas.getContext("2d");
           ctx.imageSmoothingEnabled = false;
-          ctx.fillStyle = snap.bg;
+          /* 外側はじゅうみんカードとそろえた角丸で切り取り、
+             角の外は透明のままにする。フチは「わくの色」と
+             同じ色で、太さはカード幅の2%（画面表示と同じ割合。
+             中身より先に描くので、シール等はフチの上に貼れる）。
+             フチは線で引かず、まず外形いっぱいをフチの色で塗って
+             から内側をカードの色で塗る。線だと中心合わせや
+             境目のぼやけでフチの外側にカードの色が残って
+             見えることがあるため、塗り分けでフチを外形の
+             ふちまでぴったり届かせる */
+          ctx.save();
+          cardOuterPath(ctx, canvas.width, canvas.height, 0);
+          ctx.clip();
+          var edgeW = canvas.width * 0.02;
+          ctx.fillStyle = snap.edge;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+          cardOuterPath(ctx, canvas.width, canvas.height, edgeW);
+          ctx.fillStyle = snap.bg;
+          ctx.fill();
           /* 写真：地・その子の絵・段付きの枠 */
           fillCardClip(ctx, snap.portraitRect, CARD_PHOTO_CLIP, scale, snap.portraitBg);
           ctx.drawImage(imgs[0], snap.monster.rect.x * scale, snap.monster.rect.y * scale,
@@ -13383,12 +13505,15 @@
             drawCardFrame(ctx, imgs[2], slot.rect, scale, snap.tint);
             drawCardText(ctx, slot.text, scale);
           });
-          /* シール：画面と同じ硬い影を付ける */
+          /* シール：画面と同じ硬い影を付ける。影のずれは
+             表示中のカードの大きさではなくカード幅の1%で
+             決める（てちょう・完成形・拡大表示のどこから
+             保存しても、同じカードは同じ画像になる） */
           snap.stickers.forEach(function (st, i) {
             ctx.save();
             ctx.shadowColor = "rgba(0, 0, 0, .3)";
-            ctx.shadowOffsetX = 3 * scale;
-            ctx.shadowOffsetY = 3 * scale;
+            ctx.shadowOffsetX = canvas.width * 0.01;
+            ctx.shadowOffsetY = canvas.width * 0.01;
             ctx.shadowBlur = 0;
             ctx.drawImage(imgs[3 + i], st.rect.x * scale, st.rect.y * scale,
               st.rect.w * scale, st.rect.h * scale);
@@ -13398,20 +13523,22 @@
              （写真枠と同じ絵・同じ色。じぶんの色は tint で塗る） */
           drawCardQr(ctx, snap.qr, scale);
           if (snap.qr) {
-            /* わくもQRと同じく幅基準の正方形にし、下端を揃える
-               （実測の高さのまま描くと枠だけ縦に伸びて見える） */
+            /* わくは drawCardQr がQRを中央に置いたのと同じ
+               幅基準の正方形（下端は画面の位置）に描くので、
+               QRとわくはずれない */
             var fr = snap.qr.frameRect;
             drawCardFrame(ctx, imgs[1],
               { x: fr.x, y: fr.y + fr.h - fr.w, w: fr.w, h: fr.w },
               scale, snap.tint);
           }
-          /* 左の枠のクリアの思い出：画面と同じ小さめの影で貼る */
+          /* 左の枠のクリアの思い出：画面と同じ小さめの影
+             （カード幅の約0.67%）で貼る */
           var clearBase = 3 + snap.stickers.length + snap.seals.length;
           snap.clearItems.forEach(function (it, i) {
             ctx.save();
             ctx.shadowColor = "rgba(0, 0, 0, .3)";
-            ctx.shadowOffsetX = 2 * scale;
-            ctx.shadowOffsetY = 2 * scale;
+            ctx.shadowOffsetX = canvas.width * 0.006667;
+            ctx.shadowOffsetY = canvas.width * 0.006667;
             ctx.shadowBlur = 0;
             ctx.drawImage(imgs[clearBase + i],
               it.rect.x * scale, it.rect.y * scale,
@@ -13422,14 +13549,15 @@
           snap.seals.forEach(function (seal, i) {
             ctx.save();
             ctx.shadowColor = "rgba(0, 0, 0, .3)";
-            ctx.shadowOffsetX = 3 * scale;
-            ctx.shadowOffsetY = 3 * scale;
+            ctx.shadowOffsetX = canvas.width * 0.01;
+            ctx.shadowOffsetY = canvas.width * 0.01;
             ctx.shadowBlur = 0;
             ctx.drawImage(imgs[3 + snap.stickers.length + i],
               seal.rect.x * scale, seal.rect.y * scale,
               seal.rect.w * scale, seal.rect.h * scale);
             ctx.restore();
           });
+          ctx.restore();
           return canvas.toDataURL("image/png");
         });
       }
@@ -13451,11 +13579,15 @@
          そのファイルをそのまま渡す */
       function cardSaveButton(prefix) {
         return $(prefix === "guestTechou" ? "guestCardSaveBtn"
-          : prefix === "book" ? "bookCardSaveBtn" : "cardSaveBtn");
+          : prefix === "book" ? "bookCardSaveBtn"
+          : prefix === "collectionDetail" ? "collectionDetailSaveBtn"
+          : "cardSaveBtn");
       }
       function cardSaveNote(prefix) {
         return $(prefix === "guestTechou" ? "guestCardSaveNote"
-          : prefix === "book" ? "bookCardSaveNote" : "cardSaveNote");
+          : prefix === "book" ? "bookCardSaveNote"
+          : prefix === "collectionDetail" ? "collectionDetailSaveNote"
+          : "cardSaveNote");
       }
       /* カードの中身の署名：先に作ったファイルが今のカードと
          同じものかどうかを比べる。色・絵・文字・シール・QRと、
@@ -13609,6 +13741,7 @@
       $("cardSaveBtn").addEventListener("click", function () { shareCardImage("preview"); });
       $("bookCardSaveBtn").addEventListener("click", function () { shareCardImage("book"); });
       $("guestCardSaveBtn").addEventListener("click", function () { shareCardImage("guestTechou"); });
+      $("collectionDetailSaveBtn").addEventListener("click", function () { shareCardImage("collectionDetail"); });
 
       /* デコ編集で選んでいるシール枠（UI状態のみ・保存しない） */
       var decoSlot = 0;
@@ -23136,6 +23269,8 @@
           (opts.ariaLabel || collectionDisplayName(data)) + cardSealLabel(card));
         btn.style.background = decoEffectiveColor(card, "bg");
         btn.style.color = decoEffectiveColor(card, "text");
+        /* フチの色はカードと同じく「わくの色」 */
+        btn.style.setProperty("--card-edge", decoEffectiveColor(card, "frame"));
         var photo = document.createElement("span");
         photo.className = "collection-photo";
         photo.style.background = decoEffectiveColor(card, "photo");
@@ -23211,25 +23346,34 @@
       }
       /* 完成形のカード1枚（拡大表示用）：色・写真・枠・文字・表情・
          右下のシール3枚・左下のQRまでデコが見える。名前が無い子は
-         自分の子のカードと同じく「なまえは まだない」と出す */
+         自分の子のカードと同じく「なまえは まだない」と出す。
+         画像保存は既存の保存（renderCardImage）と同じ道を通すため、
+         各部に collectionDetail 接頭辞の id を付ける（QRの中身は
+         下の paintCardQrBox が過去の姿のデータそのままで作るので、
+         王冠・思い出・持ち主ID・住民名も保存画像へ入る） */
       function buildCollectionFullCard(data) {
         var card = document.createElement("div");
         card.className = "techou-page collection-detail-card";
+        card.id = "collectionDetailCard";
         var portrait = document.createElement("div");
         portrait.className = "techou-portrait";
+        portrait.id = "collectionDetailPortrait";
         var img = document.createElement("img");
+        img.id = "collectionDetailImg";
         img.alt = "";
         img.draggable = false;
         portrait.appendChild(img);
         card.appendChild(portrait);
         var species = document.createElement("p");
         species.className = "techou-species";
+        species.id = "collectionDetailSpecies";
         setCardSpecies(species, data);
         card.appendChild(species);
         var nameRow = document.createElement("div");
         nameRow.className = "techou-name-row";
         var name = document.createElement("span");
         name.className = "techou-name";
+        name.id = "collectionDetailName";
         name.textContent = data.name || "なまえは まだない";
         nameRow.appendChild(name);
         card.appendChild(nameRow);
@@ -23241,16 +23385,19 @@
         sec.appendChild(label);
         var moves = document.createElement("div");
         moves.className = "techou-moves";
+        moves.id = "collectionDetailMoves";
         fillStaticMoves(moves, normalizeMoves(data.moves, data.stage, data.cv, data.av));
         sec.appendChild(moves);
         card.appendChild(sec);
         var qr = document.createElement("div");
         qr.className = "techou-qr";
+        qr.id = "collectionDetailQr";
         qr.setAttribute("aria-hidden", "true");
         qr.appendChild(document.createElement("canvas"));
         card.appendChild(qr);
         var stickers = document.createElement("div");
         stickers.className = "techou-stickers";
+        stickers.id = "collectionDetailStickers";
         stickers.setAttribute("aria-hidden", "true");
         card.appendChild(stickers);
         var c = paintCardDeco(card, data.card);
@@ -23325,6 +23472,8 @@
         cardEl.setAttribute("aria-label",
           collectionDisplayName(data) + "の カード" + cardSealLabel(data.card));
         wrap.appendChild(cardEl);
+        $("collectionDetailSaveNote").hidden = true;
+        $("collectionDetailSaveBtn").disabled = cardImageReading;
         $("collectionDetailActions").hidden = false;
         $("collectionDetailReplace").disabled = cardImageReading;
         $("collectionDetailReplace").setAttribute("aria-label",
@@ -23641,9 +23790,11 @@
       }
       /* カード画像を覚えられる形にする（ドードータウン入口と
          同じ方式）。そのままの大きさで入るものはそのまま、
-         大きすぎるものだけ少し小さくする。保存容量に収まら
-         なかった時は、小さくした形でもう一度だけ試す */
-      function entranceCardImageData(file, shrink, done) {
+         大きすぎるものだけ少し小さくする。小さくする時は
+         必ずPNGにする（JPEGだと透明な角が黒くなって、
+         角丸のフチの外に黒い角が残る）。保存容量に収まら
+         なかった時は、さらに小さいPNGで試し直す */
+      function entranceCardImageData(file, maxWidth, done) {
         var finished = false;
         var finish = function (src) {
           if (finished) return;
@@ -23651,7 +23802,7 @@
           done(src);
         };
         setTimeout(function () { finish(null); }, 5000);
-        if (!shrink && file.size <= 2500000) {
+        if (!maxWidth && file.size <= 2500000) {
           var reader = new FileReader();
           reader.onload = function () { finish(reader.result); };
           reader.onerror = function () { finish(null); };
@@ -23662,13 +23813,13 @@
         var img = new Image();
         img.onload = function () {
           try {
-            var scale = Math.min(1, 880 / img.naturalWidth);
+            var scale = Math.min(1, (maxWidth || 880) / img.naturalWidth);
             var cv = document.createElement("canvas");
             cv.width = Math.round(img.naturalWidth * scale);
             cv.height = Math.round(img.naturalHeight * scale);
             cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
             URL.revokeObjectURL(url);
-            finish(cv.toDataURL("image/jpeg", 0.92));
+            finish(cv.toDataURL("image/png"));
           } catch (e) { URL.revokeObjectURL(url); finish(null); }
         };
         img.onerror = function () { URL.revokeObjectURL(url); finish(null); };
@@ -23680,7 +23831,9 @@
          なくても、この画面では登録済みのまま入れる */
       function rememberEntranceCardImage(id, file) {
         var seq = ++entranceCardImageSeq;
-        var store = function (src, shrunk) {
+        /* 覚えられなかったら、640px→440pxのPNGへ段階的に
+           小さくして試す（角の透明はどの段階でも保つ） */
+        var store = function (src, stage) {
           if (!src || seq !== entranceCardImageSeq) return;
           var pc = normalizePlayerCard(S.playerCard);
           if (!pc || pc.id !== id) return;
@@ -23689,15 +23842,14 @@
             localStorage.setItem(ENTRANCE_CARD_KEY,
               JSON.stringify({ v: 2, id: id, img: src }));
           } catch (e) {
-            if (!shrunk) {
-              entranceCardImageData(file, true, function (small) {
-                store(small, true);
-              });
+            if (stage < 2) {
+              entranceCardImageData(file, stage === 0 ? 640 : 440,
+                function (small) { store(small, stage + 1); });
             }
           }
         };
-        entranceCardImageData(file, false, function (src) {
-          store(src, false);
+        entranceCardImageData(file, 0, function (src) {
+          store(src, 0);
         });
       }
       /* 覚えているカードがあれば、入口を登録済みの見た目で開く。
