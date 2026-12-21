@@ -16894,9 +16894,13 @@
            クリアの思い出（192〜254。クリアした時の おくりものと
            にんぎょう）と、255の区切りの後ろの持ち主のIDと名前。
            付いていない今までのカードはそのまま読め、IDは null・
-           名前は空文字になる。255の後ろが16バイトに満たない・
-           17バイト目が0でない壊れた形は、ID無しとして読む
-           （その子自体は部屋で使える） */
+           名前は空文字になる。255の後ろが16バイトに満たない
+           壊れた形は、ID無しとして読む（その子自体は部屋で
+           使える）。じゅうみん名の手前の0区切りは、ほしの
+           ダンジョンが発行した証カードには付いていない
+           （[255][ID 16バイト][じゅうみん名]）ので、0区切りが
+           あっても無くてもIDと名前の両方を読む。発行する時は
+           今まで通り0区切りを付ける（encodeQrCode） */
         var nameBytes = [], tailBytes = [], inTail = false;
         while (pos < bytes.length) {
           var nb = bytes[pos++];
@@ -16909,14 +16913,15 @@
         if (ownerMark >= 0) {
           var ownerBytes = tailBytes.slice(ownerMark + 1);
           tailBytes = tailBytes.slice(0, ownerMark);
-          if (ownerBytes.length === 16 ||
-              (ownerBytes.length > 17 && ownerBytes[16] === 0)) {
+          if (ownerBytes.length >= 16) {
             ownerId = ownerBytes.slice(0, 16).map(function (b) {
               return ("0" + b.toString(16)).slice(-2);
             }).join("");
-            if (ownerBytes.length > 17) {
+            /* 名前はIDの直後から。0区切りがあれば1バイト飛ばす */
+            var nameStart = ownerBytes[16] === 0 ? 17 : 16;
+            if (ownerBytes.length > nameStart) {
               var ownerRaw = "";
-              ownerBytes.slice(17).forEach(function (b) {
+              ownerBytes.slice(nameStart).forEach(function (b) {
                 ownerRaw += String.fromCharCode(b);
               });
               try {
