@@ -3481,9 +3481,10 @@
       .battle-note { margin: 0; font-size: 12px; color: var(--dim); min-height: 15px; }
       .battle-note:empty { min-height: 0; }
       /* カードコレクション：シールちょうと同じ形式の本で、
-         1ページに4枚（2列×2段）カードを貼る。枠は自分の子＋
-         保存したカード＋あきわくで、合計が cardSlots（初期4・
-         将来は通貨で最大10まで拡張する前提）になる。枠が増えたら
+         1ページに4枚（2列×2段）カードを貼る。並ぶのは保管した
+         過去の姿のカード＋あきわくだけで（今の自分の子の姿は
+         入れない）、枠の合計が cardSlots（初期4・ほしくずで
+         最大10まで拡張できる）になる。枠が増えたら
          ページが増える（最大10枠で3ページ、最後のページの
          余った場所は破線だけ残す）。
          並ぶカードは簡易化した姿（写真・種族名・個体名・わざ名だけ。
@@ -5856,9 +5857,10 @@
              重ねた2枚）が開いた瞬間に自動でめくれて、1ページ目が
              出てくる。表紙は1ページ目の手前にもあり、戻る方へ
              スワイプすると見られ、表紙からさらに前へはビクとも
-             しない。枠は自分の子＋保存したカード＋あきわくで、
-             合計が cardSlots（初期4・将来は通貨で最大10まで。
-             枠が増えたらページが増える）。並ぶカードは簡易化した姿で
+             しない。並ぶのは保管した過去の姿のカード＋あきわく
+             だけで（今の自分の子の姿は入れない）、枠の合計が
+             cardSlots（初期4・ほしくずで最大10まで。枠が増えたら
+             ページが増える）。並ぶカードは簡易化した姿で
              少し大きめに詰めてあり、タップするとシールまで貼ってある
              完成形が拡大表示される。いれかえ／けすは拡大表示側。
              あきわくをタップするとカード画像を読み込んで保存できる。ともだちとたたかっただけでは
@@ -5883,9 +5885,8 @@
           <button class="back-icon-btn back-fixed" type="button" id="cardCollectionBack" aria-label="もどる"><img src="data:image/png;base64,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" alt="" /></button>
         </div>
         <!-- カードの拡大表示：本の簡易カードをタップすると、シールまで
-             貼ってある完成形が大きく出る。保存したカードはここで
-             いれかえ／けすができる（自分の子には出さない）。
-             もどるで本の同じページへ戻る。中身は
+             貼ってある完成形が大きく出る。いれかえ／けすもここで
+             できる。もどるで本の同じページへ戻る。中身は
              openCollectionDetail が作る -->
         <div class="menu-view" id="menuCollectionCardDetail" hidden>
           <h2 class="howto-title">カード</h2>
@@ -6044,7 +6045,7 @@
               <section class="sticker-page howto-page">
                 <div class="sticker-page-head"><img class="howto-page-icon" src="data:image/png;base64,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" alt="" /><h3 class="sticker-page-title">バトル</h3></div>
                 <div class="howto-page-body">
-                  <p class="howto-line">バトルは オートで すすむよ。たたかう子を えらんだら、ようすを 見ていよう。じぶんの子でも、コレクションの子でも たたかえるよ。</p>
+                  <p class="howto-line">バトルは オートで すすむよ。たたかう子を えらんだら、ようすを 見ていよう。じぶんの子でも、コレクションに のこした すがたでも たたかえるよ。</p>
                   <p class="howto-item"><img src="data:image/png;base64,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" alt="" />にんぎょうと たたかう … まずは ここから</p>
                   <p class="howto-item"><img src="data:image/png;base64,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" alt="" />つよい てきと たたかう … おとなと たたかう</p>
                   <p class="howto-item"><img src="data:image/png;base64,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" alt="" />ともだちと たたかう … カードを よみこむ</p>
@@ -6060,8 +6061,9 @@
                   <p class="howto-line">じぶんの子の カードは「てちょう」で がぞうに ほぞんして、ともだちに わたそう。いろや シールで デコも できるよ。</p>
                   <p class="howto-line">ともだちと たたかう時は、その カードの がぞうを よみこむよ。</p>
                   <p class="howto-line">ともだちの子と たたかうと、その子が しばらく へやに あそびに くるよ。いっしょに あそんだり、おかしを たべたりできる。</p>
-                  <p class="howto-line">あつめた カードは ホームの「カード」で 見られるよ。あきわくを タップすると、カードの がぞうを よみこんで のこせるよ。</p>
-                  <p class="howto-line">バトルで よみこんだ子は のこらないので、のこしたい時は「カード」で よみこんでね。</p>
+                  <p class="howto-line">ともだちと いっしょに あそぶと、よく そだつよ。</p>
+                  <p class="howto-line">ホームの「カード」は、じぶんの子の カードを のこしておける コレクションだよ。あきわくを タップして、じぶんの子の カードの がぞうを よみこんでね。</p>
+                  <p class="howto-line">あかちゃんに もどっても、のこした すがたで たたかえるよ。</p>
                 </div>
                 <p class="howto-page-no">5／7</p>
               </section>
@@ -6160,7 +6162,7 @@
           <h2 class="battle-title">たたかう 子</h2>
           <p class="battle-intro" id="battleSelectIntro">どの子で たたかう？</p>
           <div class="collection-grid" id="fighterGrid"></div>
-          <p class="battle-note collection-note" id="fighterNote">カードは 「カード」で あつめられるよ</p>
+          <p class="battle-note collection-note" id="fighterNote">じぶんの子の カードは 「カード」で のこせるよ</p>
           <div class="battle-sec battle-code-sec" id="friendPanel" hidden>
             <div class="code-block">
               <p class="code-label" id="friendChosenLabel"></p>
@@ -6168,7 +6170,7 @@
               <button class="opt wide" type="button" id="cardImageBattleBtn">カードの がぞうを えらぶ</button>
               <input type="file" id="cardImageFile" accept="image/*" aria-label="ともだちのカード画像" hidden />
               <p class="battle-note" id="codeError" role="status"></p>
-              <p class="battle-note">よみこんだ子は、コレクションには はいらないよ。ほぞんしたい時は、「カード」から よみこんでね。</p>
+              <p class="battle-note">ともだちの子は コレクションには はいらないよ。たたかったら、へやに あそびに くるよ。</p>
               <p class="battle-note">じぶんの カードは、モンスターてちょうで がぞうに ほぞんして わたそう。</p>
             </div>
           </div>
@@ -6358,12 +6360,15 @@
       var GACHA_COST = 50;
       var GACHA_DUPLICATE_REFUND = 25;
       var CARD_SLOT_COST = 200;
-      /* カードコレクションの枠数：自分の子1枠＋読み取って保存した
-         カードの枠の合計。初期は4枠（保存できるのは3枚。本の
-         1ページ4枚ぶん）で、ほしくず200こで最大10枠まで
-         1枠ずつ拡張できる。枠数はセーブ（cardSlots）に持ち、
-         本のページも枠数に合わせて増える。初期3枠だった頃の
-         セーブは、読み込みの検証（normalizeCardSlots）で4枠に寄る */
+      /* カードコレクションの枠数：保管できる過去の姿の枚数そのもの。
+         初期は4枠（本の1ページ4枚ぶん）で、ほしくず200こで
+         最大10枠まで1枠ずつ拡張できる。今の自分の子の姿は
+         コレクションに入れない（紛らわしいため本人が決定。
+         たたかう子選択では今まで通り選べる）。枠数はセーブ
+         （cardSlots）に持ち、本のページも枠数に合わせて増える。
+         自分の子1枠を含めて数えていた頃のセーブは、値そのまま
+         （4〜10）で保管枠が1つ増える形になり、保管したカードも
+         枠数の見え方も減らない */
       var CARD_SLOTS_INITIAL = 4;
       var CARD_SLOTS_MAX = 10;
       var MAX_BELLY = 24;          // おなかに入るお菓子の最大数
@@ -8160,13 +8165,16 @@
       }
 
       /* ---- カードコレクション ----
-         読み取ったカード（過去の自分の子・友達の子）を保存し、
-         バトルで「たたかう子」として選べるようにする。
+         自分の子の過去の姿を保存する場所。読み取った自分の子の
+         カード（IDの無い昔のカードも含む）を保存し、バトルで
+         「たたかう子」として選べるようにする。友達のカードは
+         新しく入れられない（既に入っている分は消さずに残し、
+         そのまま戦える）。
          1件の形はバトルコードを読み戻した形（decodeCode）と同じ
          { name, stage, cv, av, stats, moves, card, ownerId } で、そのまま
-         バトルの自分側のデータとして使える。枠数は自分の子を
-         含めた合計（cardSlots、初期4・最大10）で、保存できる
-         枚数は枠数−1。将来通貨で拡張する時は cardSlots を
+         バトルの自分側のデータとして使える。枠数（cardSlots、
+         初期4・最大10）は保管できる枚数そのもので、今の自分の子は
+         コレクションに並ばない。ほしくずで拡張する時は cardSlots を
          増やすだけで、ここ以下の仕組みはそのまま使える */
       function normalizeCardSlots(v) {
         var n = parseInt(v, 10);
@@ -8174,7 +8182,7 @@
         return Math.max(CARD_SLOTS_INITIAL, Math.min(CARD_SLOTS_MAX, n));
       }
       function cardCollectionCapacity(slots) {
-        return Math.max(0, normalizeCardSlots(slots) - 1);
+        return normalizeCardSlots(slots);
       }
       /* コレクション1件の検証：形が壊れている・強さを持たない
          ものは null（その件だけ捨てる）。強さ・わざ・デコの
@@ -8252,6 +8260,23 @@
       function myOwnerId() {
         var pc = normalizePlayerCard(S && S.playerCard);
         return pc ? pc.id : null;
+      }
+      /* 自分のIDが刻まれたカードか。IDの無い昔のカードは持ち主が
+         分からないので自分の子とは判定しない（友達の昔のカードかも
+         しれないため、従来通り相手にできる） */
+      function isOwnCard(data) {
+        var mine = myOwnerId();
+        return !!(mine && data && normalizeOwnerId(data.ownerId) === mine);
+      }
+      /* 友達の子のカードか。持ち主のIDが入っていて、自分のIDと
+         違う時だけ友達と判定する。IDの無い昔のカードは持ち主が
+         分からないので友達とは判定しない（自分の昔のカードかも
+         しれないため、コレクションに入れる分は従来通り受け付ける）。
+         自分が未登録で比べられない時も、勝手に友達とは判定しない */
+      function isFriendCard(data) {
+        var mine = myOwnerId();
+        var owner = data ? normalizeOwnerId(data.ownerId) : null;
+        return !!(mine && owner && owner !== mine);
       }
       /* 持ち主のじゅうみん名の検証。じゅうみんカードの名前の上限
          （12文字）にそろえ、改行などの空白は落とす。空なら
@@ -8348,8 +8373,8 @@
              stats が null で、そのカードにはQRを出さない。
              別のコードでバトルしたら上書きされ、until を過ぎたら静かにいなくなる */
           guest: null,
-          /* カードコレクション：枠数（自分の子を含めた合計、初期4・
-             将来は通貨で最大10まで）と、読み取って保存したカードの
+          /* カードコレクション：枠数（保管できる枚数そのもの、初期4・
+             ほしくずで最大10まで）と、読み取って保存したカードの
              一覧（decodeCode と同じ形）。赤ちゃんに戻っても残す。
              引き継ぎコードにもそのまま入る */
           cardSlots: CARD_SLOTS_INITIAL,
@@ -15485,6 +15510,8 @@
          にんぎょう戦では来ない。別のコードでバトルしたら上書きされる。
          滞在中は一緒に遊べるが、進化ポイント・疲れ・おなか等の育成効果は
          自分の子だけに付き、遊びに来た子のデータは変わらない。
+         友達の子と一緒に遊んだ時は、進化ポイントの増加値が2倍になる
+         （おかしの効果は変わらない。あそぶの処理参照）。
          帰る時刻はセーブに保存するので、アプリを閉じている間の時間も数える。
          時間が過ぎたら、演出の途中では消さず、静かにいなくなる */
       var guestFaceOverride = null; // 'smile' | 'open' | 'closed' | null（遊びに来た子の表情）
@@ -16267,17 +16294,26 @@
           /* パネルは閉じない：演出が終わったらそのまま連続であそべる。
              演出中は busy で項目もタブも無効化される（render 参照） */
           if (guestArrivalTimer) { clearTimeout(guestArrivalTimer); guestArrivalTimer = null; }
+          /* 友達の子が遊びに来ているかは、busy を立てる前に見る
+             （演出中は帰る時刻を過ぎても guestData が子を返すため）。
+             自分のIDの子（過去の自分の子）が来ている場合は友達とは
+             数えない。IDの無い昔のカードの子は友達として数える */
+          var guest = guestData();
+          var withFriend = !!guest && !isOwnCard(guest);
           busy = true;
           S.play[kind] += 1;
           /* 進化ポイント：その種類の現在の疲れレベルに応じて逓減した分だけ貯まる。
              遊んだらその種類のレベルが1上がる（上限5）。他の遊びを挟んでも回復しない。
+             友達の子と一緒に遊んだ時は、逓減後の増加値を2倍にする
+             （疲れの上がり方は今まで通り。おかしの効果は2倍にしない）。
              技の習得カウント（下の learning）と一生の記録は、今まで通り生の回数で数える */
           if (!S.evoPoints) S.evoPoints = { chikara: 0, kake: 0, sanpo: 0 };
           if (!S.playFatigue || typeof S.playFatigue !== "object") S.playFatigue = { chikara: 0, kake: 0, sanpo: 0 };
           var fatigue = parseInt(S.playFatigue[kind], 10);
           if (isNaN(fatigue) || fatigue < 0) fatigue = 0;
           if (fatigue > 5) fatigue = 5;
-          S.evoPoints[kind] = Math.round(((S.evoPoints[kind] || 0) + evolveGain(fatigue)) * 100) / 100;
+          var gain = evolveGain(fatigue) * (withFriend ? 2 : 1);
+          S.evoPoints[kind] = Math.round(((S.evoPoints[kind] || 0) + gain) * 100) / 100;
           S.playFatigue[kind] = Math.min(5, fatigue + 1);
           if (S.learning) S.learning.play[kind] = (S.learning.play[kind] || 0) + 1;
           S.lastPlay = kind;
@@ -22566,19 +22602,20 @@
       var cardImageReadSeq = 0; // カード画像の読み取りの世代（開き直したら古い結果を捨てる）
 
       /* ---- カードコレクションと、たたかう子の選択 ----
-         コレクションの置き場所はメイン画面の「カード」（menuCardCollection）。
-         保存・いれかえ・けすはそこから行い、ともだちとたたかった
-         だけでは勝手に入らない（保存は明示的に、コレクションのあきわく／
-         いれかえで読み込むか、遊びに来た子のカードから保存する）。
+         コレクションは自分の子の過去の姿を残す場所で、置き場所は
+         メイン画面の「カード」（menuCardCollection）。保存・
+         いれかえ・けすはそこから行い、自分の子のカードを明示的に
+         読み込んだ時だけ入る。友達のカードは新しく入れられない
+         （既に入っている分は消さずに残す）。
          バトルは、やりたいバトル（にんぎょう／つよい敵／ともだち）を
          押した後に選択画面（battleSelect）が開き、自分の子と
-         コレクションの子からタップして選ぶ。選択は保存しない。
+         コレクションに残した姿からタップして選ぶ。選択は保存しない。
          保存したカード自体はセーブ（S.cardCollection）に残る */
       var pendingDeleteIndex = -1;      // 「ほんとに？」を出しているカードの番号
       var collectionMessage = "";       // コレクションの下に出す一言
       var collectionExpandConfirm = false; // わく拡張の確認中（もう1回押すと買う）
       var collectionReplaceIndex = -1;  // いれかえ先の番号（-1＝あきわくへ保存）
-      var collectionDetailIndex = -1;   // 拡大表示中のカード（-1＝自分の子、それ以外は保存したカードの番号）
+      var collectionDetailIndex = -1;   // 拡大表示中のカード（保存したカードの番号、-1＝開いていない）
       var pendingBattleKind = null;     // 選択画面の先のバトル："doll"／"random"／"rensei"／"friend"
       var selectedFighterIndex = -1;    // 選んだたたかう子（-1＝自分の子、それ以外は保存したカードの番号）
       var fighterChosen = false;        // ともだち戦で、たたかう子を選び終えたか
@@ -22626,7 +22663,13 @@
         return true;
       }
       /* 読み取ったカードをコレクションへ保存する。
-         戻り値 { status: "added"／"duplicate"／"full"／"invalid", index }。
+         コレクションは自分の子の過去の姿を残す場所なので、
+         友達のカードは新しく入れられない（status: "friend"）。
+         IDの無い昔のカードは持ち主が分からないので従来通り
+         受け付ける。既に入っている友達のカードは消さずに残し、
+         まったく同じカードを読み直した時は duplicate として
+         そのままにする（新しく入れるわけではないため）。
+         戻り値 { status: "added"／"duplicate"／"friend"／"full"／"invalid", index }。
          まったく同じカードは重ねて保存せず、既にある番号を返す。
          枠がいっぱいの時は保存しない（消すか、いれかえてから読み直す） */
       function addToCollection(data) {
@@ -22643,6 +22686,7 @@
             return { status: "duplicate", index: i };
           }
         }
+        if (isFriendCard(entry)) return { status: "friend", index: -1 };
         if (S.cardCollection.length >= cardCollectionCapacity(S.cardSlots)) {
           return { status: "full", index: -1 };
         }
@@ -22657,8 +22701,10 @@
         return { status: "added", index: S.cardCollection.length - 1 };
       }
       /* 保存したカードを、読み取ったカードにいれかえる。
-         戻り値 { status: "replaced"／"same"／"duplicate"／"invalid" }。
-         いれかえ先と同じカード・別の枠に既にあるカードは入れない */
+         戻り値 { status: "replaced"／"same"／"duplicate"／"friend"／"invalid" }。
+         いれかえ先と同じカード・別の枠に既にあるカードは入れない。
+         友達のカードへのいれかえも受け付けず、今のカードは
+         そのまま残す（addToCollection と同じ判定） */
       function replaceInCollection(index, data) {
         ensureCollectionState();
         var entry = normalizeCollectionEntry(data);
@@ -22673,6 +22719,7 @@
             return { status: i === index ? "same" : "duplicate" };
           }
         }
+        if (isFriendCard(entry)) return { status: "friend" };
         S.cardCollection[index] = entry;
         recordCrownDiary(entry, false);
         save();
@@ -22683,7 +22730,7 @@
       function collectionHint() {
         ensureCollectionState();
         return S.cardCollection.length < cardCollectionCapacity(S.cardSlots)
-          ? "あきわくを タップして カードを よみこもう"
+          ? "あきわくを タップして じぶんの子の カードを よみこもう"
           : "カードを タップすると 大きく 見られるよ";
       }
       function setCollectionMessage(msg) {
@@ -22899,8 +22946,7 @@
         card.disabled = cardImageReading;
         card.setAttribute("aria-label",
           collectionDisplayName(data) + "の カードを 大きく見る" +
-          cardSealLabel(data.card) +
-          (index < 0 ? "（じぶんの子）" : ""));
+          cardSealLabel(data.card));
         var portrait = document.createElement("span");
         portrait.className = "techou-portrait";
         var img = document.createElement("img");
@@ -22933,13 +22979,12 @@
         return card;
       }
       /* 簡易カードをタップした時の拡大表示：シールまで貼ってある
-         完成形を大きく出し、保存したカードだけ いれかえ／けす を
-         下に置く。もどるで本の同じページへ戻る */
+         完成形を大きく出し、いれかえ／けす を下に置く。
+         もどるで本の同じページへ戻る */
       function openCollectionDetail(index) {
         if (cardImageReading) return;
         ensureCollectionState();
-        var data = index < 0 ? myData()
-          : normalizeCollectionEntry(S.cardCollection[index]);
+        var data = normalizeCollectionEntry(S.cardCollection[index]);
         if (!data) { renderCardCollection(); return; }
         collectionDetailIndex = index;
         pendingDeleteIndex = -1;
@@ -22950,19 +22995,16 @@
         cardEl.setAttribute("aria-label",
           collectionDisplayName(data) + "の カード" + cardSealLabel(data.card));
         wrap.appendChild(cardEl);
-        var actions = $("collectionDetailActions");
-        actions.hidden = index < 0;
-        if (index >= 0) {
-          $("collectionDetailReplace").disabled = cardImageReading;
-          $("collectionDetailReplace").setAttribute("aria-label",
-            collectionDisplayName(data) + "を べつの カードに いれかえる");
-          var del = $("collectionDetailDelete");
-          del.disabled = cardImageReading;
-          del.classList.remove("confirm");
-          del.textContent = "けす";
-          del.setAttribute("aria-label",
-            collectionDisplayName(data) + "を コレクションから けす");
-        }
+        $("collectionDetailActions").hidden = false;
+        $("collectionDetailReplace").disabled = cardImageReading;
+        $("collectionDetailReplace").setAttribute("aria-label",
+          collectionDisplayName(data) + "を べつの カードに いれかえる");
+        var del = $("collectionDetailDelete");
+        del.disabled = cardImageReading;
+        del.classList.remove("confirm");
+        del.textContent = "けす";
+        del.setAttribute("aria-label",
+          collectionDisplayName(data) + "を コレクションから けす");
         showMenuView("menuCollectionCardDetail");
         menuBg.scrollTop = 0;
       }
@@ -22973,7 +23015,7 @@
         menuBg.scrollTop = 0;
         renderCardCollection();
       }
-      /* 本の枠1つ分：簡易カード（自分の子／保存したカード）か
+      /* 本の枠1つ分：簡易カード（保管した過去の姿）か
          あきわくか、枠数が4の倍数でない時の余った場所。
          カードの外には札も操作ボタンも置かない
          （いれかえ／けすは拡大表示側） */
@@ -23013,13 +23055,13 @@
           wrap.appendChild(emptyBtn);
           return wrap;
         }
-        wrap.appendChild(buildCollectionMiniCard(
-          slot.data, slot.kind === "own" ? -1 : slot.index));
+        wrap.appendChild(buildCollectionMiniCard(slot.data, slot.index));
         return wrap;
       }
-      /* コレクションの本：自分の子＋保存したカード＋あきわくを
-         1ページ4枚（2列×2段）で貼る。枠数（cardSlots、初期4・
-         最大10）が増えたらページが増え、最後のページの余った
+      /* コレクションの本：保管した過去の姿のカード＋あきわくを
+         1ページ4枚（2列×2段）で貼る（今の自分の子の姿は
+         入れない）。枠数（cardSlots、初期4・最大10）が増えたら
+         ページが増え、最後のページの余った
          場所は破線だけ残してどのページも同じ形にする。
          開いているページは保つ（消した・読み込んだ後も同じ
          ページにいる。ページ数が減ったら最後のページへ寄せる） */
@@ -23031,7 +23073,7 @@
         collectionBook.resetSlide();
         setCollectionMessage(collectionMessage);
         renderCardExpansion();
-        var slots = [{ kind: "own", data: myData() }];
+        var slots = [];
         S.cardCollection.forEach(function (entry, i) {
           slots.push({ kind: "saved", data: entry, index: i });
         });
@@ -23054,7 +23096,7 @@
           var count = document.createElement("p");
           count.className = "sticker-page-sub";
           count.textContent =
-            (1 + S.cardCollection.length) + "／" + S.cardSlots + "わく";
+            S.cardCollection.length + "／" + S.cardSlots + "わく";
           head.appendChild(count);
           page.appendChild(head);
           var grid = document.createElement("div");
@@ -23089,7 +23131,7 @@
         $("battleSelectIntro").textContent =
           intros[pendingBattleKind] || "どの子で たたかう？";
         $("fighterNote").textContent = S.cardCollection.length
-          ? "" : "カードは 「カード」で あつめられるよ";
+          ? "" : "じぶんの子の カードは 「カード」で のこせるよ";
         var ownWrap = buildCollectionSlot(myData(), "じぶんの子", {
           selected: fighterChosen && selectedFighterIndex === -1,
           ariaLabel: collectionDisplayName(myData()) + "で たたかう",
@@ -23881,6 +23923,8 @@
                 setCollectionMessage(displayName + "は もう そのカードだよ");
               } else if (replaced.status === "duplicate") {
                 setCollectionMessage(displayName + "は もう コレクションに いるよ");
+              } else if (replaced.status === "friend") {
+                setCollectionMessage("この子は　ともだちの子だよ");
               } else {
                 setCollectionMessage("ほぞんできなかった…");
               }
@@ -23890,6 +23934,8 @@
                 setCollectionMessage(displayName + "を コレクションに ほぞんしたよ");
               } else if (saved.status === "duplicate") {
                 setCollectionMessage(displayName + "は もう コレクションに いるよ");
+              } else if (saved.status === "friend") {
+                setCollectionMessage("この子は　ともだちの子だよ");
               } else if (saved.status === "full") {
                 setCollectionMessage("コレクションが いっぱいだよ。けすか、いれかえるか、ほしくずで わくを ふやしてね");
               } else {
@@ -23903,7 +23949,9 @@
             renderCardCollection();
           });
       });
-      /* 遊びに来た子のカードから、明示的にコレクションへ保存する */
+      /* 遊びに来た子のカードから、明示的にコレクションへ保存する。
+         コレクションは自分の子の過去の姿を残す場所なので、
+         友達の子は受け付けない（IDの無い昔の来客は従来通り） */
       $("guestCollectBtn").addEventListener("click", function () {
         var g = guestData();
         if (!g) return;
@@ -23914,9 +23962,11 @@
             ? displayName + "を コレクションに ほぞんしたよ"
             : saved.status === "duplicate"
               ? displayName + "は もう コレクションに いるよ"
-              : saved.status === "full"
-                ? "コレクションが いっぱいだよ。「カード」で けすか、いれかえるか、わくを ふやしてね"
-                : "ほぞんできなかった…";
+              : saved.status === "friend"
+                ? "この子は　ともだちの子だよ"
+                : saved.status === "full"
+                  ? "コレクションが いっぱいだよ。「カード」で けすか、いれかえるか、わくを ふやしてね"
+                  : "ほぞんできなかった…";
       });
       $("battleBtn").addEventListener("click", function () {
         if (busy || S.sleeping) return;
@@ -24023,9 +24073,11 @@
         openFighterSelect("friend");
       });
       /* ともだちのカード画像の読み込み：読んだ子とそのままバトルを
-         始める。コレクションには勝手に入らない（保存したい時は
-         メイン画面の「カード」から読み込むか、遊びに来た子のカードで
-         「コレクションに ほぞん」を押す） */
+         始める。コレクションは自分の子の過去の姿を残す場所なので、
+         友達の子はコレクションには入らない。
+         自分のIDのカード（過去の自分の子）は相手として受け付けない。
+         コレクションに残して自分がたたかう子として使う分には今まで通り。
+         IDの無い昔のカードは持ち主が分からないので従来通り相手にできる */
       $("cardImageBattleBtn").addEventListener("click", function () {
         $("cardImageFile").click();
       });
@@ -24045,6 +24097,11 @@
           },
           function (data) {
             btn.disabled = false;
+            if (isOwnCard(data)) {
+              $("codeError").textContent = "この子は　じぶんの子だよ";
+              renderFighterSelect();
+              return;
+            }
             $("codeError").textContent = "";
             startBattle(data, fighterDataAt(selectedFighterIndex));
           },
